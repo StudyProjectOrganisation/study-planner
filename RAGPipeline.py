@@ -37,19 +37,33 @@ def RAGPart(pdf_path, question):
     def cosine_similarity(a, b):
         return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
 
-    scores = [cosine_similarity(query_embedding, chunk_emb) for chunk_emb in chunk_embeddings]
+    scores = np.array([cosine_similarity(query_embedding, chunk_emb) for chunk_emb in chunk_embeddings])
     print(scores)
 
-# 5. Grab the highest scoring text chunk
-    best_match_idx = np.argmax(scores)
-    best_doc_object = chunks[best_match_idx]
+    # 5. Dynamically filter and sort all matching text chunks
+    if len(scores) == 0:
+        matching_docs = []
+    else:
+        avg_score = np.mean(scores)
+        best_score = np.max(scores)
+        margin = 0.10
+        hard_floor = 0.45  # Adjust or lower if your scores naturally run low
+
+        dynamic_threshold = max(hard_floor, avg_score, best_score - margin)
+
+        valid_indices = np.where(scores >= dynamic_threshold)[0]
+        sorted_indices = valid_indices[np.argsort(scores[valid_indices])[::-1]]
+        matching_docs = [chunks[i] for i in sorted_indices]
+        matched_texts = [doc.page_content.replace('\u200b', '').replace("\n", "") for doc in matching_docs]
+        matched_texts = "".join(matched_texts)
+        print(matched_texts)
 
 # 🌟 FIX 2: Extract just the raw text for your console logs
 
 
 # 6. Pass ONLY that matching chunk into your Llama3.2 model for the final answer
 # 🌟 FIX 3: Pull .page_content here so you aren't passing brackets and metadata to your LLM
-    final_prompt = f"Context: {best_doc_object.page_content} Prompt: {question}\nAnswer using the context:"
+    final_prompt = f"Context: {matched_texts} Prompt: {question}\nAnswer using the context:"
     output = ollama.generate(model="llama3.2", prompt=final_prompt, options={"temperature": 0})
     return output['response']
 
