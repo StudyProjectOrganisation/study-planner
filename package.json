@@ -1,0 +1,28 @@
+{
+	"name": "study-planner",
+	"version": "1.0.0",
+	"scripts": {
+		"prepare": "husky",
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"lint": "biome lint .",
+		"format": "biome format --write .",
+		"check": "biome check --write .",
+		"ci": "biome ci ."
+	},
+	"workspaces": [
+		"app/*"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/StudyProjectOrganisation/study-planner.git"
+	},
+	"license": "ISC",
+	"bugs": {
+		"url": "https://github.com/StudyProjectOrganisation/study-planner/issues"
+	},
+	"homepage": "https://github.com/StudyProjectOrganisation/study-planner#readme",
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.12",
+		"husky": "^9.1.7"
+	}
+}
