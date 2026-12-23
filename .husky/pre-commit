@@ -5,4 +5,5 @@ if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
 	exit 1
 fi
 
-bunx biome check --staged --write --no-errors-on-unmatched
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r bunx biome check --write --no-errors-on-unmatched
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r git add --
