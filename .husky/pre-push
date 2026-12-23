@@ -1,0 +1,8 @@
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+	echo "Direct pushes to $branch are blocked. Push a branch and open a PR."
+	exit 1
+fi
+
+bun run test && bun run ci
