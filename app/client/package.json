@@ -11,6 +11,7 @@
 		"test": "vitest run --passWithNoTests"
 	},
 	"dependencies": {
+		"@study-planner/shared": "workspace:*",
 		"@tanstack/react-query": "^5.108.9",
 		"axios": "^1.23.0",
 		"next": "16.5.3",

@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
+import { env } from "@/config/config";
 
 const nextConfig: NextConfig = {
-	/* config options here */
+	transpilePackages: ["@study-planner/shared"],
 	cacheComponents: true,
 	partialPrefetching: true,
 	reactCompiler: true,
@@ -12,6 +13,14 @@ const nextConfig: NextConfig = {
 				as: "*.css",
 			},
 		},
+	},
+	async rewrites() {
+		return [
+			{
+				source: "/api/:path*",
+				destination: `${env.apiUrl}/:path*`,
+			},
+		];
 	},
 };
 

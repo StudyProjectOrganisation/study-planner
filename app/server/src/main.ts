@@ -1,10 +1,23 @@
+import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
-import { AppModule, ObserveInstrument } from "./app.module.js";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { cleanupOpenApiDoc } from "nestjs-zod";
+import { AppModule } from "./app.module.js";
+import { ZodValidationPipe } from "./library/nestjs-zod/nestjs-zod.js";
+import { PinoLoggerService } from "./library/pino/pino.service.js";
 
 async function bootstrap() {
-	const app = await NestFactory.create(AppModule, {
-		instrument: ObserveInstrument,
-	});
-	await app.listen(process.env.PORT ?? 3000);
+	const app = await NestFactory.create(AppModule, {});
+	app.useLogger(app.get(PinoLoggerService));
+	app.useGlobalPipes(new ZodValidationPipe());
+	const appConfig = app.get(ConfigService).getOrThrow<{ port: number }>("app");
+	const config = new DocumentBuilder()
+		.setTitle("Study Planner API")
+		.setDescription("Study Planner server API")
+		.setVersion("1.0")
+		.build();
+	const document = cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
+	SwaggerModule.setup("api", app, document);
+	await app.listen(appConfig.port);
 }
 await bootstrap();
