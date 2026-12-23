@@ -1,0 +1,49 @@
+{
+	"name": "client",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "next dev",
+		"build": "next build",
+		"start": "next start",
+		"storybook": "storybook dev -p 6006",
+		"build-storybook": "storybook build",
+		"test": "vitest run --passWithNoTests"
+	},
+	"dependencies": {
+		"@study-planner/shared": "workspace:*",
+		"@tanstack/react-query": "^5.108.9",
+		"axios": "^1.23.0",
+		"next": "16.5.3",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"react-hook-form": "^7.94.0"
+	},
+	"devDependencies": {
+		"@storybook/nextjs-vite": "^11.1.0",
+		"@tailwindcss/turbopack": "4.3.3",
+		"@tailwindcss/vite": "4.3.3",
+		"@testing-library/dom": "^10.4.2",
+		"@testing-library/react": "^16.3.3",
+		"@types/node": "24",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"@vitejs/plugin-react": "^6.4.0",
+		"babel-plugin-react-compiler": "1.0.0",
+		"jsdom": "^31.3.0",
+		"storybook": "^11.1.0",
+		"tailwindcss": "4.3.3",
+		"typescript": "^5",
+		"vite": "latest",
+		"vitest": "^5.1.2"
+	},
+	"packageManager": "bun@1.4.0",
+	"ignoreScripts": [
+		"sharp",
+		"unrs-resolver"
+	],
+	"trustedDependencies": [
+		"sharp",
+		"unrs-resolver"
+	]
+}
