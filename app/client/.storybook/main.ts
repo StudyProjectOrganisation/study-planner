@@ -11,7 +11,7 @@ function getAbsolutePath(value: string) {
 	return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
 }
 export default defineMain({
-	stories: ["../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
+	stories: ["../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
 	addons: [],
 	framework: getAbsolutePath("@storybook/nextjs-vite"),
 	staticDirs: ["../public"],
