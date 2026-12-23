@@ -2,7 +2,7 @@ import numpy as np
 import ollama
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-def RAGPart(pdf_path, question):  
+def RAGPart(pdf_path, question):
     loader = PyPDFLoader(pdf_path)
     raw_documents = loader.load()
 
@@ -10,9 +10,9 @@ def RAGPart(pdf_path, question):
 
 # 2. Configure the text splitter
     text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=1000,      
-    chunk_overlap=200,    
-    length_function=len,  
+    chunk_size=1000,
+    chunk_overlap=200,
+    length_function=len,
 )
 
 # 3. Execute the chunking process (Returns a list of Document objects)
