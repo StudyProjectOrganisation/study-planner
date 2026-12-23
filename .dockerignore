@@ -1,0 +1,16 @@
+.git
+**/node_modules
+**/.next
+**/dist
+**/build
+**/coverage
+**/storybook-static
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/.env*
+!**/.env.example
+.env*
+!.env.example
+*.log
+.DS_Store
