@@ -2,10 +2,15 @@ import numpy as np
 import ollama
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from TopicExtractor import Topic_Returner
+class TimeEstimationSchema(BaseModel):
+    time:int = Field("The time entered in minutes.")
 
+
+time_list = []
 def RAGPart(pdf_path, question):
+    global time_list
     loader = PyPDFLoader(pdf_path)
     raw_documents = loader.load()
 
@@ -70,9 +75,11 @@ def RAGPart(pdf_path, question):
 #  FIX 3: Pull .page_content here so you aren't passing brackets and metadata to your LLM
     final_prompt = f"""Context: {matched_texts} Prompt: {question}\nAnswer using the context:
     The amount of time it will take to learn this content.
-    JUST SAY THE TIME. THIS IS FOR THE AVERAGE STUDENT"""
-    output = ollama.generate(model="llama3.2", prompt=final_prompt, options={"temperature": 0})
-    return output['response']
+    JUST SAY THE TIME. THIS IS FOR THE AVERAGE STUDENT IN MINUTES"""
+    output = ollama.generate(model="llama3.2", prompt=final_prompt, options={"temperature": 0}, format = TimeEstimationSchema.model_json_schema())
+    parsed_output = TimeEstimationSchema.model_validate_json(output)
+    time_list.append(parsed_output.time)
+    return time_list
 
 pdf_name = "Cells.pdf"
 if __name__ == "__main__":
