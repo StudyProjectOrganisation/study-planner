@@ -2,6 +2,8 @@ import numpy as np
 import ollama
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pydantic import BaseModel
+
 def RAGPart(pdf_path, question):
     loader = PyPDFLoader(pdf_path)
     raw_documents = loader.load()
@@ -67,5 +69,5 @@ def RAGPart(pdf_path, question):
     output = ollama.generate(model="llama3.2", prompt=final_prompt, options={"temperature": 0})
     return output['response']
 
-
-print(RAGPart("Cells.pdf", "Cells, mitochondria, Cell membrane"))
+if __name__ == "__main__":
+    print(RAGPart("Cells.pdf", "Cells, mitochondria, Cell membrane"))
