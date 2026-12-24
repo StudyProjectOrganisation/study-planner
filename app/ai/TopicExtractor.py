@@ -79,4 +79,3 @@ Rewrite them into a clean, accurate syllabus checklist of study topics by follow
     return parsed_answer.topics
 
 
-

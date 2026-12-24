@@ -3,6 +3,7 @@ import ollama
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel
+from TopicExtractor import Topic_Returner
 
 def RAGPart(pdf_path, question):
     loader = PyPDFLoader(pdf_path)
@@ -67,9 +68,13 @@ def RAGPart(pdf_path, question):
 
 # 6. Pass ONLY that matching chunk into your Llama3.2 model for the final answer
 #  FIX 3: Pull .page_content here so you aren't passing brackets and metadata to your LLM
-    final_prompt = f"Context: {matched_texts} Prompt: {question}\nAnswer using the context:"
+    final_prompt = f"""Context: {matched_texts} Prompt: {question}\nAnswer using the context:
+    The amount of time it will take to learn this content.
+    JUST SAY THE TIME. THIS IS FOR THE AVERAGE STUDENT"""
     output = ollama.generate(model="llama3.2", prompt=final_prompt, options={"temperature": 0})
     return output['response']
 
+pdf_name = "Cells.pdf"
 if __name__ == "__main__":
-    print(RAGPart("Cells.pdf", "Cells, mitochondria, Cell membrane"))
+    for topic in Topic_Returner(pdf_name):
+        print(RAGPart(pdf_name, topic))
