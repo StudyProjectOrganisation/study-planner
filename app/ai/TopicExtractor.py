@@ -2,8 +2,10 @@ from keybert import KeyBERT
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader
 import numpy as np
+from pydantic import BaseModel
 import ollama
-
+class topicParser(BaseModel):
+    topics:list
 def Topic_Getter(pdf_file):
     loader = PyPDFLoader(pdf_file)
     raw_documents = loader.load()
