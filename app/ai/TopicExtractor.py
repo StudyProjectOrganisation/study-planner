@@ -2,10 +2,16 @@ from keybert import KeyBERT
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader
 import numpy as np
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import ollama
 class topicParser(BaseModel):
-    topics:list
+    topics: list[str] = Field(
+    description="""A list of distinct, self-explanatory syllabus study topics (one topic per string). Exclude document headers, page numbers, or vague fragments that would not make sense on their own."
+)
+""")
+
+
+
 def Topic_Getter(pdf_file):
     loader = PyPDFLoader(pdf_file)
     raw_documents = loader.load()
@@ -68,5 +74,6 @@ Rewrite them into a clean, accurate syllabus checklist of study topics by follow
 5. Merge duplicate fragments that refer to the exact same topic.
 """
 
-answer = ollama.generate(model ="qwen2.5:1.5b" ,system =  SYSTEM_PROMPT, prompt=f"Apply what u know for {Topic_Getter("Cells.pdf")}")
-print(answer["response"])
+answer = ollama.generate(model ="qwen2.5:1.5b" ,system =  SYSTEM_PROMPT, prompt=f"Apply what u know for {Topic_Getter("Cells.pdf")}", format=topicParser.model_json_schema())
+parsed_answer = topicParser.model_validate_json(answer["response"])
+print(parsed_answer.topics)
