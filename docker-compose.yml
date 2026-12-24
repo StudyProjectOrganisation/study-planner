@@ -1,0 +1,68 @@
+services:
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - client
+      - server
+
+  client:
+    build:
+      context: .
+      dockerfile: app/client/Dockerfile
+    env_file:
+      - ./app/client/.env
+    restart: unless-stopped
+    expose:
+      - "3000"
+
+  server:
+    build:
+      context: .
+      dockerfile: app/server/Dockerfile
+    env_file:
+      - ./app/server/.env
+    restart: unless-stopped
+    environment:
+      DB_PORT: ${DB_PORT:-5432}
+      DB_HOST: database
+      DB_NAME: ${DB_NAME:-study_planner}
+      DB_USER: ${DB_USER:-study_planner}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      DB_URL: postgresql://${DB_USER:-study_planner}:${DB_PASSWORD:-change_me}@database:${DB_PORT:-5432}/${DB_NAME:-study_planner}
+    depends_on:
+      database:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  database:
+    image: postgres:19.0
+    environment:
+      POSTGRES_DB: ${DB_NAME:-study_planner}
+      POSTGRES_USER: ${DB_USER:-study_planner}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me}
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
