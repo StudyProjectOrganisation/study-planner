@@ -5,7 +5,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 from TopicExtractor import Topic_Returner
 class TimeEstimationSchema(BaseModel):
-    time:int = Field("The time entered in minutes.")
+    time:int = Field(description="Ensure the time that is given makes sense. Time is meant to be returned into minutes")
 
 
 time_list = []
@@ -47,7 +47,7 @@ def RAGPart(pdf_path, question):
         return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
 
     scores = np.array([cosine_similarity(query_embedding, chunk_emb) for chunk_emb in chunk_embeddings])
-    print(scores)
+    #print(scores)
 
     # 5. Dynamically filter and sort all matching text chunks
     if len(scores) == 0:
@@ -65,7 +65,7 @@ def RAGPart(pdf_path, question):
         matching_docs = [chunks[i] for i in sorted_indices]
         matched_texts = [doc.page_content.replace('\u200b', '').replace("\n", "") for doc in matching_docs]
         matched_texts = "".join(matched_texts)
-        print(matched_texts)
+        #print(matched_texts)
        
 
 #  FIX 2: Extract just the raw text for your console logs
@@ -77,11 +77,12 @@ def RAGPart(pdf_path, question):
     The amount of time it will take to learn this content.
     JUST SAY THE TIME. THIS IS FOR THE AVERAGE STUDENT IN MINUTES"""
     output = ollama.generate(model="llama3.2", prompt=final_prompt, options={"temperature": 0}, format = TimeEstimationSchema.model_json_schema())
-    parsed_output = TimeEstimationSchema.model_validate_json(output)
+    parsed_output = TimeEstimationSchema.model_validate_json(output["response"])
     time_list.append(parsed_output.time)
-    return time_list
+   
 
 pdf_name = "Cells.pdf"
 if __name__ == "__main__":
     for topic in Topic_Returner(pdf_name):
         print(RAGPart(pdf_name, topic))
+        print(time_list)

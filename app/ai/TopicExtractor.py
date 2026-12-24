@@ -32,7 +32,7 @@ def Topic_Getter(pdf_file):
         stop_words="english",
         use_mmr=True,
         diversity=0.6,
-        top_n=10
+        top_n=100000000000000000000000000000
     )
 
         if not topics:
