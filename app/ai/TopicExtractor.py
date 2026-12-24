@@ -60,9 +60,9 @@ def Topic_Getter(pdf_file):
 
 
 
+def Topic_Returner(pdf_name):
 
-
-SYSTEM_PROMPT = """
+    SYSTEM_PROMPT = """
 You are an academic curriculum editor for a student StudyPlanner app.
 You will receive a raw list of messy, stop-word-stripped keyword fragments extracted from a study PDF.
 
@@ -74,6 +74,9 @@ Rewrite them into a clean, accurate syllabus checklist of study topics by follow
 5. Merge duplicate fragments that refer to the exact same topic.
 """
 
-answer = ollama.generate(model ="qwen2.5:1.5b" ,system =  SYSTEM_PROMPT, prompt=f"Apply what u know for {Topic_Getter("Cells.pdf")}", format=topicParser.model_json_schema())
-parsed_answer = topicParser.model_validate_json(answer["response"])
-print(parsed_answer.topics)
+    answer = ollama.generate(model ="qwen2.5:1.5b" ,system =  SYSTEM_PROMPT, prompt=f"Apply what u know for {Topic_Getter(pdf_name)}", format=topicParser.model_json_schema())
+    parsed_answer = topicParser.model_validate_json(answer["response"])
+    return parsed_answer.topics
+
+
+
