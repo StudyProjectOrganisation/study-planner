@@ -7,7 +7,7 @@ COPY package.json bun.lock ./
 COPY app/client/package.json ./app/client/package.json
 COPY app/server/package.json ./app/server/package.json
 COPY app/shared/package.json ./app/shared/package.json
-RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --ignore-scripts
 
 FROM dependencies AS builder
 ARG NEXT_PUBLIC_API_URL=/api
