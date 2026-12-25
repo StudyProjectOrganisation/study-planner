@@ -65,6 +65,6 @@ if __name__ == "__main__":
         print(f"\nCluster {c['cluster_id']} ({', '.join(c['courses'])})")
         for item in c["topics"]:
             print(f"  - {item['topic']}  [{item['course']}]")
-    with open("ml/clusters.json", "w", encoding="utf-8") as f:
+    with open("ai/clusters.json", "w", encoding="utf-8") as f:
         json.dump(clusters, f, indent=2)
-    print(f"\n{len(clusters)} cross-course clusters mile. Result ml/clusters.json mein save hua.")
+    print(f"\n{len(clusters)} cross-course clusters mile. Result ai/clusters.json mein save hua.")
