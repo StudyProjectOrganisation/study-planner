@@ -8,16 +8,28 @@ import { PinoLoggerService } from "./library/pino/pino.service.js";
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule, {});
+
+	// App config
+	app.setGlobalPrefix("api");
+	app.enableShutdownHooks();
+
+	// Logging
 	app.useLogger(app.get(PinoLoggerService));
+
+	// Zod validation pipeline
 	app.useGlobalPipes(new ZodValidationPipe());
+
 	const appConfig = app.get(ConfigService).getOrThrow<{ port: number }>("app");
+
+	// Swagger
 	const config = new DocumentBuilder()
 		.setTitle("Study Planner API")
 		.setDescription("Study Planner server API")
 		.setVersion("1.0")
 		.build();
 	const document = cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
-	SwaggerModule.setup("api", app, document);
+	SwaggerModule.setup("api/docs", app, document);
+
 	await app.listen(appConfig.port);
 }
 await bootstrap();
