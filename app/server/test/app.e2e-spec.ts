@@ -2,7 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import { Test, type TestingModule } from "@nestjs/testing";
 import request from "supertest";
 import type { App } from "supertest/types.js";
-import { AppModule } from "../src/module/app.module.js";
+import { AppModule } from "@/app.module.js";
 
 describe("AppController (e2e)", () => {
 	let app: INestApplication<App>;
@@ -12,7 +12,7 @@ describe("AppController (e2e)", () => {
 			imports: [AppModule],
 		}).compile();
 
-		app = moduleFixture.createNestApplication();
+		app = moduleFixture.createNestApplication({ bodyParser: false });
 		await app.init();
 	});
 
@@ -21,6 +21,13 @@ describe("AppController (e2e)", () => {
 			.get("/")
 			.expect(200)
 			.expect("Hello World!");
+	});
+
+	it("mounts Better Auth routes", () => {
+		return request(app.getHttpServer())
+			.get("/api/auth/ok")
+			.expect(200)
+			.expect({ ok: true });
 	});
 
 	afterEach(async () => {

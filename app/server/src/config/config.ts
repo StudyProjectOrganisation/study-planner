@@ -23,6 +23,7 @@ function getAppConfig() {
 		nodeEnv: readEnv("NODE_ENV") ?? "development",
 		port,
 		debug: readEnv("DEBUG") === "true",
+		baseUrl: readEnv("BASE_URL") ?? `http://localhost:${port}`,
 
 		// Database
 		dbUrl: readEnv("DB_URL"),
@@ -37,3 +38,12 @@ function getAppConfig() {
 }
 
 export const appConfig = registerAs("app", getAppConfig);
+
+export const authConfig = registerAs("auth", () => {
+	const app = getAppConfig();
+
+	return {
+		secret: readEnv("BETTER_AUTH_SECRET"),
+		baseUrl: readEnv("BETTER_AUTH_URL") ?? app.baseUrl,
+	};
+});
