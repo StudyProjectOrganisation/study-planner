@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { env } from "@/config/config";
 
 const nextConfig: NextConfig = {
 	transpilePackages: ["@study-planner/shared"],
@@ -15,10 +14,11 @@ const nextConfig: NextConfig = {
 		},
 	},
 	async rewrites() {
+		if (process.env.NODE_ENV === "production") return [];
 		return [
 			{
 				source: "/api/:path*",
-				destination: `${env.apiUrl}/:path*`,
+				destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
 			},
 		];
 	},
