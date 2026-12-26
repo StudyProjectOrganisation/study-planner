@@ -2,6 +2,8 @@ services:
   caddy:
     image: caddy:2.11.9
     restart: unless-stopped
+    env_file:
+      - ./.env
     environment:
       DOMAIN: ${DOMAIN:-localhost}
     ports:
@@ -22,6 +24,8 @@ services:
       dockerfile: app/client/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: /api
+    env_file:
+      - ./app/client/.env
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_API_URL: /api
@@ -35,7 +39,7 @@ services:
       dockerfile: app/server/Dockerfile
       target: builder
     env_file:
-      - ./.env
+      - ./app/server/.env
     environment:
       NODE_ENV: production
       DB_URL: file:/app/data/study-planner.db
@@ -49,7 +53,7 @@ services:
       context: .
       dockerfile: app/server/Dockerfile
     env_file:
-      - ./.env
+      - ./app/server/.env
     restart: unless-stopped
     environment:
       NODE_ENV: production

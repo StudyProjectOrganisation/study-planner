@@ -6,7 +6,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { appConfig, authConfig } from "@/config/config.js";
 import { PrismaClient } from "../../../generated/prisma/client.js";
 
-const envPath = resolve(process.cwd(), "../../.env");
+const envPath = resolve(process.cwd(), ".env");
 if (existsSync(envPath)) {
 	process.loadEnvFile(envPath);
 }
