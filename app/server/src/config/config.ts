@@ -25,15 +25,8 @@ function getAppConfig() {
 		debug: readEnv("DEBUG") === "true",
 		baseUrl: readEnv("BASE_URL") ?? `http://localhost:${port}`,
 
-		// Database
-		dbUrl: readEnv("DB_URL"),
-		db: {
-			port: Number(readEnv("DB_PORT") ?? 5432),
-			host: readEnv("DB_HOST") ?? "localhost",
-			name: readEnv("DB_NAME") ?? "study_planner",
-			user: readEnv("DB_USER"),
-			password: readEnv("DB_PASSWORD"),
-		},
+		// Database (SQLite)
+		dbUrl: readEnv("DB_URL") ?? "file:./prisma/dev.db",
 	};
 }
 

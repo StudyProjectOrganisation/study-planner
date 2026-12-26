@@ -1,6 +1,6 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../../../generated/prisma/client.js";
 
 @Injectable()
@@ -10,7 +10,7 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
 			dbUrl: string;
 			debug: boolean;
 		}>("app");
-		const adapter = new PrismaPg({ connectionString: dbUrl });
+		const adapter = new PrismaLibSql({ url: dbUrl });
 
 		super({
 			adapter,
