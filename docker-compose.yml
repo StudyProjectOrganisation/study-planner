@@ -26,6 +26,27 @@ services:
     expose:
       - "3000"
 
+  migrate:
+    build:
+      context: .
+      dockerfile: app/server/Dockerfile
+      target: builder
+    env_file:
+      - ./app/server/.env
+    environment:
+      NODE_ENV: production
+      DB_PORT: ${DB_PORT:-5432}
+      DB_HOST: database
+      DB_NAME: ${DB_NAME:-study_planner}
+      DB_USER: ${DB_USER:-study_planner}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      DB_URL: postgresql://${DB_USER:-study_planner}:${DB_PASSWORD:-change_me}@database:${DB_PORT:-5432}/${DB_NAME:-study_planner}
+    command: ["bun", "--filter", "server", "db:deploy"]
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: "no"
+
   server:
     build:
       context: .
@@ -34,6 +55,7 @@ services:
       - ./app/server/.env
     restart: unless-stopped
     environment:
+      NODE_ENV: production
       DB_PORT: ${DB_PORT:-5432}
       DB_HOST: database
       DB_NAME: ${DB_NAME:-study_planner}
@@ -41,8 +63,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-change_me}
       DB_URL: postgresql://${DB_USER:-study_planner}:${DB_PASSWORD:-change_me}@database:${DB_PORT:-5432}/${DB_NAME:-study_planner}
     depends_on:
-      database:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     expose:
       - "8000"
 
@@ -61,6 +83,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    ports: "5432:4432"
 
 volumes:
   caddy_data:

@@ -20,6 +20,7 @@
 		"strictPropertyInitialization": false,
 		"types": ["vitest/globals", "node"],
 		"paths": {
+			"@/*": ["./src/*"],
 			"@study-planner/shared/*": ["../shared/*"]
 		}
 	}
