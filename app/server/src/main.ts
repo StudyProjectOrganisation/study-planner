@@ -2,12 +2,14 @@ import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { cleanupOpenApiDoc } from "nestjs-zod";
-import { AppModule } from "./app.module.js";
-import { ZodValidationPipe } from "./library/nestjs-zod/nestjs-zod.js";
-import { PinoLoggerService } from "./library/pino/pino.service.js";
+import { AppModule } from "@/app.module.js";
+import { ZodValidationPipe } from "@/library/nestjs-zod/nestjs-zod.js";
+import { PinoLoggerService } from "@/library/pino/pino.service.js";
 
 async function bootstrap() {
-	const app = await NestFactory.create(AppModule, {});
+	const app = await NestFactory.create(AppModule, {
+		bodyParser: false,
+	});
 
 	// App config
 	app.setGlobalPrefix("api");
