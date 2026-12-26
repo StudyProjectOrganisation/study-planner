@@ -1,5 +1,11 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
-import { appConfig } from "@/config/config";
+
+const envPath = resolve(process.cwd(), "../../.env");
+if (existsSync(envPath)) {
+	process.loadEnvFile(envPath);
+}
 
 const nextConfig: NextConfig = {
 	transpilePackages: ["@study-planner/shared"],
@@ -15,12 +21,12 @@ const nextConfig: NextConfig = {
 		},
 	},
 	async rewrites() {
-		return appConfig.nodeEnv === "production"
+		return process.env.NODE_ENV === "production"
 			? []
 			: [
 					{
 						source: "/api/:path*",
-						destination: `${appConfig.apiUrl}/:path*`,
+						destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
 					},
 				];
 	},
