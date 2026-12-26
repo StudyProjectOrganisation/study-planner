@@ -20,8 +20,11 @@ services:
     build:
       context: .
       dockerfile: app/client/Dockerfile
-    env_file:
-      - ./app/client/.env
+      args:
+        NEXT_PUBLIC_API_URL: /api
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: /api
     restart: unless-stopped
     expose:
       - "3000"
@@ -32,19 +35,13 @@ services:
       dockerfile: app/server/Dockerfile
       target: builder
     env_file:
-      - ./app/server/.env
+      - ./.env
     environment:
       NODE_ENV: production
-      DB_PORT: ${DB_PORT:-5432}
-      DB_HOST: database
-      DB_NAME: ${DB_NAME:-study_planner}
-      DB_USER: ${DB_USER:-study_planner}
-      DB_PASSWORD: ${DB_PASSWORD:-change_me}
-      DB_URL: postgresql://${DB_USER:-study_planner}:${DB_PASSWORD:-change_me}@database:${DB_PORT:-5432}/${DB_NAME:-study_planner}
+      DB_URL: file:/app/data/study-planner.db
+    volumes:
+      - sqlite_data:/app/data
     command: ["bun", "--filter", "server", "db:deploy"]
-    depends_on:
-      database:
-        condition: service_healthy
     restart: "no"
 
   server:
@@ -52,40 +49,20 @@ services:
       context: .
       dockerfile: app/server/Dockerfile
     env_file:
-      - ./app/server/.env
+      - ./.env
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      DB_PORT: ${DB_PORT:-5432}
-      DB_HOST: database
-      DB_NAME: ${DB_NAME:-study_planner}
-      DB_USER: ${DB_USER:-study_planner}
-      DB_PASSWORD: ${DB_PASSWORD:-change_me}
-      DB_URL: postgresql://${DB_USER:-study_planner}:${DB_PASSWORD:-change_me}@database:${DB_PORT:-5432}/${DB_NAME:-study_planner}
+      DB_URL: file:/app/data/study-planner.db
+    volumes:
+      - sqlite_data:/app/data
     depends_on:
       migrate:
         condition: service_completed_successfully
     expose:
       - "8000"
 
-  database:
-    image: postgres:19.0
-    environment:
-      POSTGRES_DB: ${DB_NAME:-study_planner}
-      POSTGRES_USER: ${DB_USER:-study_planner}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me}
-    restart: unless-stopped
-    volumes:
-      - postgres_data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-    ports: "5432:4432"
-
 volumes:
   caddy_data:
   caddy_config:
-  postgres_data:
+  sqlite_data:
