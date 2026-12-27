@@ -4,8 +4,10 @@ set -e
 mkdir -p /app/data
 
 export NODE_ENV="${NODE_ENV:-production}"
+export CLIENT_PORT="${CLIENT_PORT:-3000}"
+export SERVER_PORT="${SERVER_PORT:-8000}"
 export DB_URL="${DB_URL:-file:/app/data/study-planner.db}"
-export BASE_URL="${BASE_URL:-http://localhost:3000}"
+export BASE_URL="${BASE_URL:-http://localhost:${SERVER_PORT}}"
 export BETTER_AUTH_URL="${BETTER_AUTH_URL:-$BASE_URL}"
 
 if [ -z "${BETTER_AUTH_SECRET:-}" ]; then
@@ -32,7 +34,7 @@ bun run start:prod &
 SERVER_PID=$!
 
 cd /app/app/client
-bun run start -- --hostname 0.0.0.0 --port 3000 &
+HOSTNAME=0.0.0.0 PORT="${CLIENT_PORT}" bun .next/standalone/app/client/server.js &
 CLIENT_PID=$!
 
 status=0

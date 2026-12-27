@@ -23,6 +23,8 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: /api
+        CLIENT_PORT: ${CLIENT_PORT:-3000}
+        SERVER_PORT: ${SERVER_PORT:-8000}
     env_file:
       - ./.env
     environment:
@@ -36,14 +38,14 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
     expose:
-      - "3000"
-      - "8000"
+      - "${CLIENT_PORT:-3000}"
+      - "${SERVER_PORT:-8000}"
 
   migrate:
     build:
       context: .
       dockerfile: Dockerfile
-      target: builder
+      target: server-builder
     env_file:
       - ./.env
     environment:

@@ -16,7 +16,7 @@ function readEnv(name: string, stack: string[] = []): string | undefined {
 }
 
 function getAppConfig() {
-	const port = Number(readEnv("PORT") ?? 8000);
+	const port = Number(readEnv("SERVER_PORT") ?? 8000);
 
 	return {
 		// App config
