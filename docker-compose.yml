@@ -15,31 +15,37 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - client
-      - server
+      - app
 
-  client:
+  app:
     build:
       context: .
-      dockerfile: app/client/Dockerfile
+      dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: /api
     env_file:
-      - ./app/client/.env
+      - ./.env
     environment:
       NODE_ENV: production
+      DB_URL: file:/app/data/study-planner.db
       NEXT_PUBLIC_API_URL: /api
+    volumes:
+      - sqlite_data:/app/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
     expose:
       - "3000"
+      - "8000"
 
   migrate:
     build:
       context: .
-      dockerfile: app/server/Dockerfile
+      dockerfile: Dockerfile
       target: builder
     env_file:
-      - ./app/server/.env
+      - ./.env
     environment:
       NODE_ENV: production
       DB_URL: file:/app/data/study-planner.db
@@ -47,24 +53,6 @@ services:
       - sqlite_data:/app/data
     command: ["bun", "--filter", "server", "db:deploy"]
     restart: "no"
-
-  server:
-    build:
-      context: .
-      dockerfile: app/server/Dockerfile
-    env_file:
-      - ./app/server/.env
-    restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      DB_URL: file:/app/data/study-planner.db
-    volumes:
-      - sqlite_data:/app/data
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    expose:
-      - "8000"
 
 volumes:
   caddy_data:
