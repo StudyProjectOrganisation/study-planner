@@ -34,6 +34,10 @@ function getAppConfig() {
 			user: readEnv("DB_USER"),
 			password: readEnv("DB_PASSWORD"),
 		},
+
+		// Google
+		googleId: readEnv("GOOGLE_ID"),
+		googleSecret: readEnv("GOOGLE_SECRET"),
 	};
 }
 

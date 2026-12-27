@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -8,30 +7,50 @@ datasource db {
   provider = "postgresql"
 }
 
+enum PriorityEnum {
+  URGENT
+  IMPORTANT
+  MEDIUM
+  LOW
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
-  id            String    @id
+  id            String    @id @default(uuid()) @db.Uuid
   name          String
   email         String
   emailVerified Boolean   @default(false)
+  role          Role      @default(USER)
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  subjects      Subject[]
 
   @@unique([email])
   @@map("user")
 }
 
 model Session {
-  id        String   @id
+  id        String   @id @default(uuid()) @db.Uuid
   expiresAt DateTime
   token     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
-  userId    String
+  userId    String   @db.Uuid
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
@@ -40,10 +59,10 @@ model Session {
 }
 
 model Account {
-  id                    String    @id
+  id                    String    @id @default(uuid()) @db.Uuid
   accountId             String
   providerId            String
-  userId                String
+  userId                String    @db.Uuid
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
@@ -60,7 +79,7 @@ model Account {
 }
 
 model Verification {
-  id         String   @id
+  id         String   @id @default(uuid()) @db.Uuid
   identifier String
   value      String
   expiresAt  DateTime
@@ -69,4 +88,54 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Subject {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  color     String
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@index([userId])
+  @@map("subjects")
+}
+
+model Task {
+  id               String         @id @default(uuid()) @db.Uuid
+  subjectId        String         @db.Uuid
+  title            String
+  description      String?
+  dueAt            DateTime?
+  priority         PriorityEnum   @default(MEDIUM)
+  status           TaskStatus     @default(TODO)
+  estimatedMinutes Int?
+  completedAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  subject          Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  studySessions    StudySession[]
+
+  @@index([subjectId])
+  @@index([dueAt])
+  @@map("tasks")
+}
+
+model StudySession {
+  id           String    @id @default(uuid()) @db.Uuid
+  taskId       String    @db.Uuid
+  plannedStart DateTime
+  plannedEnd   DateTime
+  actualStart  DateTime?
+  actualEnd    DateTime?
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  task         Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("study_sessions")
 }
