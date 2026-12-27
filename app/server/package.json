@@ -25,6 +25,7 @@
 		"db:deploy": "bunx --bun prisma migrate deploy",
 		"db:status": "bunx --bun prisma migrate status",
 		"db:reset": "bunx --bun prisma migrate reset",
+		"db:seed": "bunx --bun prisma db seed",
 		"db:push": "bunx --bun prisma db push",
 		"db:pull": "bunx --bun prisma db pull",
 		"db:studio": "bunx --bun prisma studio",

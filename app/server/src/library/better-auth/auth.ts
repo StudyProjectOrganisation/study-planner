@@ -11,7 +11,7 @@ if (existsSync(envPath)) {
 	process.loadEnvFile(envPath);
 }
 
-const { dbUrl, googleId, googleSecret } = appConfig();
+const { dbUrl, googleId, googleSecret, nodeEnv } = appConfig();
 const { secret, baseUrl } = authConfig();
 
 const prisma = new PrismaClient({
@@ -22,6 +22,9 @@ export const auth = betterAuth({
 	secret,
 	baseURL: baseUrl,
 	database: prismaAdapter(prisma, { provider: "sqlite" }),
+	emailAndPassword: {
+		enabled: nodeEnv === "development",
+	},
 	socialProviders: {
 		google: {
 			// biome-ignore lint/style/noNonNullAssertion: This is always gonna be fill
@@ -32,15 +35,6 @@ export const auth = betterAuth({
 	advanced: {
 		database: {
 			generateId: "uuid",
-		},
-	},
-	user: {
-		additionalFields: {
-			role: {
-				type: ["USER", "ADMIN"],
-				defaultValue: "USER",
-				input: false,
-			},
 		},
 	},
 });
