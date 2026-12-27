@@ -5,50 +5,40 @@ A study planner that turns your syllabus into a schedule of study sessions on Go
 ## Prerequisites
 
 - [Bun](https://bun.sh) 1.4+
-- [Docker](https://docs.docker.com/get-docker/) with Docker Compose
-- [Python](https://www.python.org/) 3.12+ (only for the AI scripts)
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose (optional, for running the full stack in containers)
+- [Python](https://www.python.org/) 3.12+ (optional, only for the AI scripts)
 
 ## 1. Install dependencies
 
 ```bash
-bun install
+bun ci
 ```
+
+This also generates the Prisma client for the server.
 
 ## 2. Configure environment variables
 
-Copy the example env files and fill in the values:
+Copy the example env file and fill in the values:
 
 ```bash
 cp .env.example .env
-cp app/client/.env.example app/client/.env
-cp app/server/.env.example app/server/.env
 ```
 
-- Root `.env`: used by Docker Compose (domain, database settings).
-- `app/client/.env`: frontend config (`NEXT_PUBLIC_API_URL`).
-- `app/server/.env`: backend config. Set `BETTER_AUTH_SECRET` to a random 32+ character string and make sure `DB_URL` is a valid Postgres URL:
+All apps read from the root `.env`:
 
-  ```env
-  DB_URL=postgresql://study_planner:change_me@localhost:5432/study_planner
-  ```
+- Set `BETTER_AUTH_SECRET` to a random 32+ character string.
+- Set `GOOGLE_ID` and `GOOGLE_SECRET` for Google Calendar integration.
+- The database is SQLite. The default `DB_URL=file:./prisma/dev.db` works out of the box and stores the database in `app/server/prisma/dev.db`.
 
-## 3. Start the database
-
-With Docker:
+## 3. Run database migrations
 
 ```bash
-docker compose up -d database
+bun run --filter server db:deploy
 ```
 
-Or use any local PostgreSQL instance matching the values in `app/server/.env`.
+Use `bun run --filter server db:migrate` instead when you change the Prisma schema and need to create a new migration.
 
-## 4. Run database migrations
-
-```bash
-bun run --filter server db:migrate
-```
-
-## 5. Run the apps
+## 4. Run the apps
 
 Start the server and client in separate terminals:
 
@@ -62,14 +52,14 @@ bun run --filter client dev
 
 ### AI module (optional)
 
-The AI scripts in `app/ai/` require Python 3.12 and their Python dependencies (install from `app/ai/requirements.txt` if present).
+The AI scripts in `app/ai/` require Python 3.12 and their Python dependencies (there is no `requirements.txt` in the repo yet; install the packages the scripts import).
 
 ## Run everything with Docker Compose
 
-Once the env files are in place:
+Once `.env` is in place:
 
 ```bash
 docker compose up --build
 ```
 
-This builds and starts the client, server, database, and Caddy reverse proxy. The app is served at `http://localhost` (or the `DOMAIN` set in the root `.env`).
+This builds and starts the app, runs database migrations, and puts Caddy in front as a reverse proxy. The SQLite database is persisted in the `sqlite_data` volume. The app is served at `http://localhost` (or the `DOMAIN` set in `.env`). If `BETTER_AUTH_SECRET` is unset, the entrypoint generates one and stores it in the data volume.
