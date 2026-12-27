@@ -32,12 +32,14 @@ COPY app/shared/package.json ./app/shared/package.json
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --production --frozen-lockfile --ignore-scripts
 
 FROM base AS app
+ARG CLIENT_PORT=3000
+ARG SERVER_PORT=8000
 ENV NODE_ENV=production
-ENV CLIENT_PORT=3000
-ENV SERVER_PORT=8000
+ENV CLIENT_PORT=${CLIENT_PORT}
+ENV SERVER_PORT=${SERVER_PORT}
 ENV DB_URL=file:/app/data/study-planner.db
-ENV BASE_URL=http://localhost:8000
-ENV BETTER_AUTH_URL=http://localhost:8000
+ENV BASE_URL=http://localhost
+ENV BETTER_AUTH_URL=http://localhost
 COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY --from=production-dependencies /app/app/server/node_modules ./app/server/node_modules
 COPY --from=client-builder /app/app/client/.next/standalone ./app/client/.next/standalone
@@ -54,5 +56,5 @@ COPY --from=server-builder /app/app/shared ./app/shared
 COPY --from=server-builder /app/package.json ./package.json
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
 VOLUME ["/app/data"]
-EXPOSE 3000 8000
+EXPOSE ${CLIENT_PORT} ${SERVER_PORT}
 CMD ["bash", "/app/docker-entrypoint.sh"]

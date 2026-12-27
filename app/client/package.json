@@ -3,9 +3,9 @@
 	"version": "0.1.0",
 	"private": true,
 	"scripts": {
-		"dev": "next dev --port ${CLIENT_PORT:-3000}",
+		"dev": "bun scripts/next.ts dev",
 		"build": "next build",
-		"start": "next start --port ${CLIENT_PORT:-3000}",
+		"start": "bun scripts/next.ts start",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
 		"test": "vitest run --passWithNoTests"

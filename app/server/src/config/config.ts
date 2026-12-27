@@ -1,4 +1,14 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { registerAs } from "@nestjs/config";
+
+for (const name of [".env", ".env.example"]) {
+	const envPath = resolve(process.cwd(), "../../", name);
+	if (existsSync(envPath)) {
+		process.loadEnvFile(envPath);
+		break;
+	}
+}
 
 function readEnv(name: string, stack: string[] = []): string | undefined {
 	if (stack.includes(name)) {
