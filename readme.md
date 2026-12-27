@@ -1,3 +1,13 @@
+# What is this project about?
+
+## Problem statement
+
+- Imagine you're given a PDF let that be a syllabus or any content and you have to learn that content but don't know where to start
+- StudyPlanner has got you.
+- A study tool that uses RAG to chunk your documents identify how long it takes to learn a topic and maps it out on Google calendar.(All runs locally)
+- We have identified that revising is very difficult because most students don't know where to start. However, once they do start they get in the zone and studies show that they become more productive.
+- We are designing this app in a way that avoids burnout and groups similar tasks together to ensure its easier to start and also easier to follow the plan.
+
 # Study Planner — Setup
 
 A study planner that turns your syllabus into a schedule of study sessions on Google Calendar. It uses RAG to extract syllabus topics and estimate learning time, clusters them into groups, and adds the events to Google Calendar.
@@ -50,7 +60,7 @@ bun run --filter client dev
 - Client: http://localhost:3000
 - Server API: http://localhost:8000/api
 
-### AI module (optional)
+### AI module 
 
 The AI scripts in `app/ai/` require Python 3.12 and their Python dependencies (there is no `requirements.txt` in the repo yet; install the packages the scripts import).
 
