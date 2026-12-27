@@ -3,7 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { cleanupOpenApiDoc } from "nestjs-zod";
 import { AppModule } from "@/app.module.js";
-import { ZodValidationPipe } from "@/library/nestjs-zod/nestjs-zod.js";
+import { StandardSchemaValidationPipe } from "@/library/nestjs-zod/nestjs-zod.js";
 import { PinoLoggerService } from "@/library/pino/pino.service.js";
 
 async function bootstrap() {
@@ -19,7 +19,7 @@ async function bootstrap() {
 	app.useLogger(app.get(PinoLoggerService));
 
 	// Zod validation pipeline
-	app.useGlobalPipes(new ZodValidationPipe());
+	app.useGlobalPipes(new StandardSchemaValidationPipe());
 
 	const appConfig = app.get(ConfigService).getOrThrow<{ port: number }>("app");
 

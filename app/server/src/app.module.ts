@@ -4,6 +4,9 @@ import { appConfig, authConfig } from "@/config/config.js";
 import { LibraryModule } from "@/library/library.module.js";
 import { AppController } from "@/module/app.controller.js";
 import { AppService } from "@/module/app.service.js";
+import { StudySessionsModule } from "@/module/study-sessions/study-sessions.module.js";
+import { SubjectsModule } from "@/module/subjects/subjects.module.js";
+import { TasksModule } from "@/module/tasks/tasks.module.js";
 
 @Module({
 	imports: [
@@ -12,6 +15,9 @@ import { AppService } from "@/module/app.service.js";
 			load: [appConfig, authConfig],
 		}),
 		LibraryModule,
+		SubjectsModule,
+		TasksModule,
+		StudySessionsModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],
