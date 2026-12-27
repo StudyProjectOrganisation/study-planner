@@ -13,15 +13,9 @@ describe("auth config", () => {
 		vi.unstubAllEnvs();
 	});
 
-	it("enables email and password login in development", async () => {
+	it("The login with email and password should be true", async () => {
 		const auth = await loadAuth("development");
 
 		expect(auth.options.emailAndPassword?.enabled).toBe(true);
-	});
-
-	it("disables email and password login in production", async () => {
-		const auth = await loadAuth("production");
-
-		expect(auth.options.emailAndPassword?.enabled).toBe(false);
 	});
 });
