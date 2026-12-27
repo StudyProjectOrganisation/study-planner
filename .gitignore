@@ -21,6 +21,12 @@ storybook-static
 coverage
 .nyc_output
 
+# local sqlite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
 # type/build caches
 *.tsbuildinfo
 .turbo

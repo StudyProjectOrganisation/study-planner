@@ -1,9 +1,9 @@
 {$DOMAIN:localhost} {
 	@api path /api /api/*
 	handle @api {
-		reverse_proxy server:8000
+		reverse_proxy app:8000
 	}
 	handle {
-		reverse_proxy client:3000
+		reverse_proxy app:3000
 	}
 }

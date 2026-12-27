@@ -1,0 +1,41 @@
+#!/bin/bash
+set -e
+
+mkdir -p /app/data
+
+export NODE_ENV="${NODE_ENV:-production}"
+export DB_URL="${DB_URL:-file:/app/data/study-planner.db}"
+export BASE_URL="${BASE_URL:-http://localhost:3000}"
+export BETTER_AUTH_URL="${BETTER_AUTH_URL:-$BASE_URL}"
+
+if [ -z "${BETTER_AUTH_SECRET:-}" ]; then
+	SECRET_FILE=/app/data/.better-auth-secret
+	if [ ! -s "$SECRET_FILE" ]; then
+		umask 077
+		bun -e 'console.log(crypto.randomUUID() + crypto.randomUUID())' > "$SECRET_FILE"
+	fi
+	BETTER_AUTH_SECRET="$(cat "$SECRET_FILE")"
+	export BETTER_AUTH_SECRET
+fi
+
+cd /app/app/server
+bun run db:deploy
+
+cleanup() {
+	trap - TERM INT
+	kill -TERM "$SERVER_PID" "$CLIENT_PID" 2>/dev/null || true
+	wait "$SERVER_PID" "$CLIENT_PID" 2>/dev/null || true
+}
+trap cleanup TERM INT
+
+bun run start:prod &
+SERVER_PID=$!
+
+cd /app/app/client
+bun run start -- --hostname 0.0.0.0 --port 3000 &
+CLIENT_PID=$!
+
+status=0
+wait -n "$SERVER_PID" "$CLIENT_PID" || status=$?
+cleanup
+exit "$status"
