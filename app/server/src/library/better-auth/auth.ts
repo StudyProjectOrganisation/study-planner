@@ -23,7 +23,7 @@ export const auth = betterAuth({
 	baseURL: baseUrl,
 	database: prismaAdapter(prisma, { provider: "sqlite" }),
 	emailAndPassword: {
-		enabled: nodeEnv === "development",
+		enabled: true,
 	},
 	socialProviders: {
 		google: {
