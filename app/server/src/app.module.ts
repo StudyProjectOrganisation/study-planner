@@ -7,6 +7,7 @@ import { AppService } from "@/module/app.service.js";
 import { StudySessionsModule } from "@/module/study-sessions/study-sessions.module.js";
 import { SubjectsModule } from "@/module/subjects/subjects.module.js";
 import { TasksModule } from "@/module/tasks/tasks.module.js";
+import { UploadsModule } from "@/module/uploads/uploads.module.js";
 
 @Module({
 	imports: [
@@ -18,6 +19,7 @@ import { TasksModule } from "@/module/tasks/tasks.module.js";
 		SubjectsModule,
 		TasksModule,
 		StudySessionsModule,
+		UploadsModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],

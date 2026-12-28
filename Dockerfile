@@ -38,6 +38,7 @@ ENV NODE_ENV=production
 ENV CLIENT_PORT=${CLIENT_PORT}
 ENV SERVER_PORT=${SERVER_PORT}
 ENV DB_URL=file:/app/data/study-planner.db
+ENV UPLOADS_DIR=/app/uploads
 ENV BASE_URL=http://localhost
 ENV BETTER_AUTH_URL=http://localhost
 COPY --from=production-dependencies /app/node_modules ./node_modules
@@ -55,6 +56,6 @@ COPY --from=server-builder /app/app/server/src/config ./app/server/src/config
 COPY --from=server-builder /app/app/shared ./app/shared
 COPY --from=server-builder /app/package.json ./package.json
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
-VOLUME ["/app/data"]
+VOLUME ["/app/data", "/app/uploads"]
 EXPOSE ${CLIENT_PORT} ${SERVER_PORT}
 CMD ["bash", "/app/docker-entrypoint.sh"]

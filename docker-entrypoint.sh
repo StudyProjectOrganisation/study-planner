@@ -1,12 +1,13 @@
 #!/bin/bash
 set -e
 
-mkdir -p /app/data
+mkdir -p /app/data /app/uploads
 
 export NODE_ENV="${NODE_ENV:-production}"
 export CLIENT_PORT="${CLIENT_PORT:-3000}"
 export SERVER_PORT="${SERVER_PORT:-8000}"
 export DB_URL="${DB_URL:-file:/app/data/study-planner.db}"
+export UPLOADS_DIR="${UPLOADS_DIR:-/app/uploads}"
 export DOMAIN="${DOMAIN:-localhost}"
 export BASE_URL="${BASE_URL:-http://${DOMAIN}}"
 export BETTER_AUTH_URL="${BETTER_AUTH_URL:-$BASE_URL}"

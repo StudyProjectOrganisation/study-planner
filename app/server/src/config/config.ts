@@ -27,6 +27,7 @@ function readEnv(name: string, stack: string[] = []): string | undefined {
 
 function getAppConfig() {
 	const port = Number(readEnv("SERVER_PORT") ?? 8000);
+	const maxUploadFileSizeMb = Number(readEnv("UPLOAD_MAX_FILE_SIZE_MB") ?? 25);
 
 	return {
 		// App config
@@ -37,6 +38,15 @@ function getAppConfig() {
 
 		// Database (SQLite)
 		dbUrl: readEnv("DB_URL") ?? "file:./prisma/dev.db",
+
+		// Uploads
+		uploadsDir: resolve(readEnv("UPLOADS_DIR") ?? "uploads"),
+		maxUploadFileSizeBytes:
+			(Number.isFinite(maxUploadFileSizeMb) && maxUploadFileSizeMb > 0
+				? maxUploadFileSizeMb
+				: 25) *
+			1024 *
+			1024,
 
 		// Google
 		googleId: readEnv("GOOGLE_ID"),

@@ -27,6 +27,7 @@ describe("CRUD authentication (e2e)", () => {
 		["get", "/api/tasks"],
 		["post", "/api/study-sessions"],
 		["get", "/api/study-sessions"],
+		["post", "/api/uploads"],
 	] as const)("requires authentication for %s %s", async (method, path) => {
 		await request(app.getHttpServer())[method](path).expect(401);
 	});
