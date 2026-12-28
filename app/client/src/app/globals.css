@@ -247,5 +247,6 @@
 	html {
 		@apply font-sans;
 		font-family: var(--font-sans, system-ui), system-ui, sans-serif;
+		scroll-behavior: smooth;
 	}
 }
