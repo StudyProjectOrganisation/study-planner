@@ -41,8 +41,10 @@ def Run_ClusteringModel(TOPICS):
         print(f"\nCluster {c['cluster_id']}")
         for topic in c["topics"]:
             print(f"  - {topic}")
-    with open("app/ai/clusters.json", "w", encoding="utf-8") as f:
-        json.dump(clusters, f, indent=2)
+    #with open("app/ai/clusters.json", "w", encoding="utf-8") as f:
+    return json.dumps(clusters,indent=2)
+    
+        
 
 
 TOPICS = [
@@ -65,4 +67,5 @@ TOPICS = [
     "Hypothesis testing",
     "Covariance matrix",
 ]
-Run_ClusteringModel(TOPICS)
+if __name__ == "__main__":
+    print(Run_ClusteringModel(TOPICS))
