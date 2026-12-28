@@ -8,68 +8,64 @@
 - We have identified that revising is very difficult because most students don't know where to start. However, once they do start they get in the zone and studies show that they become more productive.
 - We are designing this app in a way that avoids burnout and groups similar tasks together to ensure its easier to start and also easier to follow the plan.
 
-# Study Planner — Setup
+# Study Planner — Run with Docker
 
 A study planner that turns your syllabus into a schedule of study sessions on Google Calendar. It uses RAG to extract syllabus topics and estimate learning time, clusters them into groups, and adds the events to Google Calendar.
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) 1.4+
-- [Docker](https://docs.docker.com/get-docker/) with Docker Compose (optional, for running the full stack in containers)
-- [Python](https://www.python.org/) 3.12+ (optional, only for the AI scripts)
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose
+- A [Google Cloud](https://console.cloud.google.com/) project with the Google Calendar API enabled and OAuth credentials
 
-## 1. Install dependencies
+## 1. Configure environment variables
 
-```bash
-bun ci
-```
-
-This also generates the Prisma client for the server.
-
-## 2. Configure environment variables
-
-Copy the example env file and fill in the values:
+Copy the example environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-All apps read from the root `.env`:
+Then edit `.env` and fill in:
 
-- Set `BETTER_AUTH_SECRET` to a random 32+ character string.
-- Set `GOOGLE_ID` and `GOOGLE_SECRET` for Google Calendar integration.
-- The database is SQLite. The default `DB_URL=file:./prisma/dev.db` works out of the box and stores the database in `app/server/prisma/dev.db`.
+- `GOOGLE_ID` and `GOOGLE_SECRET` — your Google OAuth credentials.
+- `BETTER_AUTH_SECRET` — a random string of at least 32 characters. If you leave it empty, the container generates one and stores it in the data volume.
+- `DOMAIN` — the address you will open the app on. Leave it as `localhost` to run locally.
 
-## 3. Run database migrations
-
-```bash
-bun run --filter server db:deploy
-```
-
-Use `bun run --filter server db:migrate` instead when you change the Prisma schema and need to create a new migration.
-
-## 4. Run the apps
-
-Start the server and client in separate terminals:
-
-```bash
-bun run --filter server start:dev
-bun run --filter client dev
-```
-
-- Client: http://localhost:3000
-- Server API: http://localhost:8000/api
-
-### AI module 
-
-The AI scripts in `app/ai/` require Python 3.12 and their Python dependencies (there is no `requirements.txt` in the repo yet; install the packages the scripts import).
-
-## Run everything with Docker Compose
-
-Once `.env` is in place:
+## 2. Start the app
 
 ```bash
 docker compose up --build
 ```
 
-This builds and starts the app, runs database migrations, and puts Caddy in front as a reverse proxy. The SQLite database is persisted in the `sqlite_data` volume. The app is served at `http://localhost` (or the `DOMAIN` set in `.env`). If `BETTER_AUTH_SECRET` is unset, the entrypoint generates one and stores it in the data volume.
+This builds the app, runs the database migrations, and starts everything behind a reverse proxy. The SQLite database is stored in a persistent Docker volume (`sqlite_data`), so your data survives restarts.
+
+## 3. Open Study Planner
+
+Go to:
+
+- `http://localhost` (or `https://your-domain` if you set `DOMAIN` to a real domain)
+
+That's it. The API is served at the same address under `/api`.
+
+## AI module
+
+The AI scripts in `app/ai/` run on Python and are still not part of the Docker image. To use them directly, you need Python 3.12, [Ollama](https://ollama.com/) with the `nomic-embed-text` model, and the Python packages the scripts import (`ortools`, `numpy`, `scikit-learn`, `ollama`, `pypdf`, `keybert`, `langchain-community`, `langchain-text-splitters`, `pydantic`). There is no `requirements.txt` yet.
+
+## Common commands
+
+```bash
+# Start in the background
+docker compose up --build -d
+
+# Stop the app
+docker compose down
+
+# Stop and remove all data (including the database)
+docker compose down -v
+
+# View logs
+docker compose logs -f
+
+# Update to the latest code
+git pull && docker compose up --build -d
+```
