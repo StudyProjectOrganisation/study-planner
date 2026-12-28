@@ -21,6 +21,9 @@ storybook-static
 coverage
 .nyc_output
 
+# local uploads
+/app/server/uploads/
+
 # local sqlite databases
 *.db
 *.db-journal
