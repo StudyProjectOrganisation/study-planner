@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import Page from "../src/app/page";
+import Page from "../src/app/(home)/page";
 
 const meta = {
 	title: "Pages/Home",

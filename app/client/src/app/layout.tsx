@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { QueryProvider } from "@/library/query-provider";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { QueryProvider } from "@/lib/query-provider";
 import "./globals.css";
+import { cn } from "@/lib/cn";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
-	subsets: ["latin"],
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
+const display = Bricolage_Grotesque({
 	subsets: ["latin"],
+	variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -22,9 +20,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
 		<html
 			lang="en"
-			className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+			className={cn(
+				"h-full",
+				"antialiased",
+				display.variable,
+				inter.variable,
+				"font-sans",
+			)}
 		>
-			<body className="min-h-full flex flex-col">
+			<body className="min-h-full flex flex-col" suppressHydrationWarning>
 				<QueryProvider>{children}</QueryProvider>
 			</body>
 		</html>
