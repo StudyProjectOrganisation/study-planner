@@ -48,11 +48,12 @@ lerna-debug.log*
 # OS / editors
 .DS_Store
 .idea
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+#.vscode/*
+#!.vscode/settings.json
+#!.vscode/tasks.json
+#!.vscode/launch.json
+#!.vscode/extensions.json
+.vscode
 
 # husky internals
 .husky/_
