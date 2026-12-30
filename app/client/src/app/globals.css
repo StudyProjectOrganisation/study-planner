@@ -233,6 +233,12 @@
 	}
 }
 
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
@@ -247,6 +253,5 @@
 	html {
 		@apply font-sans;
 		font-family: var(--font-sans, system-ui), system-ui, sans-serif;
-		scroll-behavior: smooth;
 	}
 }
