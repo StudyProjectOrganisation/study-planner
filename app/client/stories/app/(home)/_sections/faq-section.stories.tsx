@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { FaqSection } from "../../../../../src/app/(home)/_sections/FaqSection";
+import { FaqSection } from "../../../../src/app/(home)/_sections/FaqSection";
 
 const meta = {
 	title: "Pages/Home/Sections/FaqSection",

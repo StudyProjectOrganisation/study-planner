@@ -22,6 +22,9 @@ function QueryDemo() {
 const meta = {
 	title: "Lib/QueryProvider",
 	component: QueryProvider,
+	args: {
+		children: <QueryDemo />,
+	},
 	render: () => (
 		<QueryProvider>
 			<QueryDemo />

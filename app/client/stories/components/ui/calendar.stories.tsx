@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
+import type { DateRange } from "react-day-picker";
 import { expect, userEvent, within } from "storybook/test";
 import { Calendar } from "../../../src/components/ui/calendar";
 
@@ -37,26 +38,31 @@ export const SingleDate: Story = {
 };
 
 export const Range: Story = {
-	render: (args) => {
-		const [range, setRange] = useState<{ from: Date; to: Date }>({
+	render: () => {
+		const [range, setRange] = useState<DateRange | undefined>({
 			from: new Date(2026, 4, 12),
 			to: new Date(2026, 4, 16),
 		});
 		return (
-			<Calendar {...args} mode="range" selected={range} onSelect={setRange} />
+			<Calendar
+				defaultMonth={new Date(2026, 4, 1)}
+				mode="range"
+				selected={range}
+				onSelect={setRange}
+			/>
 		);
 	},
 };
 
 export const Multiple: Story = {
-	render: (args) => {
-		const [dates, setDates] = useState<Date[]>([
+	render: () => {
+		const [dates, setDates] = useState<Date[] | undefined>([
 			new Date(2026, 4, 12),
 			new Date(2026, 4, 14),
 		]);
 		return (
 			<Calendar
-				{...args}
+				defaultMonth={new Date(2026, 4, 1)}
 				mode="multiple"
 				selected={dates}
 				onSelect={setDates}

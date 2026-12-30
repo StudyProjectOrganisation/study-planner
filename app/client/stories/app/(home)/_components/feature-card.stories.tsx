@@ -39,7 +39,6 @@ export const Featured: Story = {
 };
 
 export const Row: Story = {
-	args: { children: undefined },
 	render: () => (
 		<ul className="w-[720px] divide-y overflow-hidden rounded-lg border">
 			<FeatureRow

@@ -1,16 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
-import HomeLayout from "../../../../src/app/(home)/layout";
+import HomeLayout from "../../../src/app/(home)/layout";
 
 const meta = {
 	title: "Pages/Home/Layout",
 	component: HomeLayout,
-	parameters: { layout: "fullscreen" },
-	render: (args) => (
-		<HomeLayout {...args}>
+	args: {
+		children: (
 			<div className="px-5 py-10 text-center">Page content goes here.</div>
-		</HomeLayout>
-	),
+		),
+	},
+	parameters: { layout: "fullscreen" },
+	render: (args) => <HomeLayout {...args} />,
 } satisfies Meta<typeof HomeLayout>;
 
 export default meta;

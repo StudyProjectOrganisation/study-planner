@@ -9,14 +9,12 @@ const items = [
 
 describe("MobileMenu", () => {
 	it("starts closed and opens on toggle click", () => {
-		render(<MobileMenu items={items} />);
+		const { container } = render(<MobileMenu items={items} />);
 
 		const toggle = screen.getByRole("button", { name: "Menu" });
 		expect(toggle.getAttribute("aria-expanded")).toBe("false");
-		// Hidden elements are excluded from the accessibility tree by default queries.
-		expect(
-			screen.getByRole("navigation", { name: "Mobile", hidden: true }),
-		).toHaveProperty("hidden", true);
+		// Hidden elements are excluded from role queries, so query the nav directly.
+		expect(container.querySelector("nav")).toHaveProperty("hidden", true);
 
 		fireEvent.click(toggle);
 
