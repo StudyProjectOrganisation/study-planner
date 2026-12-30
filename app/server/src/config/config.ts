@@ -33,6 +33,7 @@ function getAppConfig() {
 		// App config
 		nodeEnv: readEnv("NODE_ENV") ?? "development",
 		port,
+		clientPort: Number(readEnv("CLIENT_PORT") ?? 3000),
 		debug: readEnv("DEBUG") === "true",
 		baseUrl: readEnv("BASE_URL") ?? `http://localhost:${port}`,
 
