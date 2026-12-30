@@ -103,8 +103,10 @@ export const Default: Story = {
 
 		// Required question blocks navigation until answered.
 		await userEvent.click(canvas.getByRole("button", { name: "Next" }));
+		// Every required item renders this error, but only the invalid one
+		// is exposed as an alert (the others stay hidden).
 		await expect(
-			canvas.getByText("Choose an answer to continue."),
+			canvas.getByRole("alert", { name: "Choose an answer to continue." }),
 		).toBeVisible();
 
 		await userEvent.click(canvas.getByText("An exam"));

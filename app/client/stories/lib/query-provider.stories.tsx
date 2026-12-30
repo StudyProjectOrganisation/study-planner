@@ -38,7 +38,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Greetings from React Query")).toBeVisible();
+		// The demo query resolves asynchronously, so wait for the data
+		// instead of querying the pending ("Loading…") state.
+		await expect(
+			await canvas.findByText("Greetings from React Query"),
+		).toBeVisible();
 		await expect(canvas.getByText(/Query cache entries:/)).toBeVisible();
 	},
 };

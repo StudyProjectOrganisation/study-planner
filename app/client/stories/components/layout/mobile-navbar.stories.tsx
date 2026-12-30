@@ -14,6 +14,9 @@ const meta = {
 		],
 	},
 	parameters: { layout: "fullscreen" },
+	// MobileMenu hides itself at `lg` and up (`lg:hidden` on its root),
+	// so run this story at a mobile viewport where the toggle is visible.
+	globals: { viewport: { value: "mobile1", isRotated: false } },
 	decorators: [
 		(Story) => (
 			<div className="flex justify-end p-4">
