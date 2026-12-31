@@ -49,8 +49,13 @@ That's it. The API is served at the same address under `/api`.
 
 ## AI module
 
-The AI scripts in `app/ai/` run on Python and are still not part of the Docker image. To use them directly, you need Python 3.12, [Ollama](https://ollama.com/) with the `nomic-embed-text` model, and the Python packages the scripts import (`ortools`, `numpy`, `scikit-learn`, `ollama`, `pypdf`, `keybert`, `langchain-community`, `langchain-text-splitters`, `pydantic`). There is no `requirements.txt` yet.
+- The AI scripts in `app/ai/` run on Python and are still not part of the Docker image. To use them directly, you need Python 3.12, [Ollama](https://ollama.com/) with the `nomic-embed-text` embedding model also ensure you have the `qwen2.5-coder:3b`, and the Python packages required to run the script which is stored in `requirements.txt`
+### How to install `requirements.txt`
 
+- Install `requirements.txt` with
+```bash
+pip install -r requirements.txt
+```
 ## Common commands
 
 ```bash
