@@ -20,7 +20,7 @@ const clusters = [
 export function TopicClusters() {
 	return (
 		<motion.article
-			className="h-full rounded-[24px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
+			className="h-full rounded-[24px] bg-white p-4 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
 			initial={{ opacity: 0, y: 24 }}
 			whileInView={{ opacity: 1, y: 0 }}
 			viewport={{ once: true, margin: "-60px" }}
@@ -40,7 +40,7 @@ export function TopicClusters() {
 				</span>
 			</div>
 
-			<div className="mt-5 space-y-4 rounded-[20px] bg-background p-4 sm:p-5">
+			<div className="mt-5 space-y-4 rounded-[20px] bg-background p-3.5 sm:p-5">
 				{clusters.map((cluster) => (
 					<div key={cluster.label}>
 						<p className="flex items-center gap-2 text-xs font-medium text-on-surface">

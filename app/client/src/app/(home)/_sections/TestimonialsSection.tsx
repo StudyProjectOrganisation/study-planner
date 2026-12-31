@@ -44,7 +44,7 @@ export function TestimonialsSection() {
 	return (
 		<section
 			aria-label="Testimonials"
-			className="px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+			className="px-4 pb-16 sm:px-6 sm:pb-28 lg:px-8"
 		>
 			<div className="relative text-center">
 				<Sparkles
@@ -62,14 +62,14 @@ export function TestimonialsSection() {
 					What <Highlight tone="orange">people</Highlight> are saying
 				</h2>
 
-				<div className="relative mx-auto mt-12 max-w-[380px]">
+				<div className="relative mx-auto mt-10 w-full max-w-[380px] sm:mt-12">
 					<div
 						aria-hidden="true"
-						className="absolute inset-0 -rotate-6 translate-y-3 rounded-[24px] bg-white/50 shadow-sm"
+						className="absolute inset-0 -rotate-3 translate-y-3 rounded-[24px] bg-white/50 shadow-sm sm:-rotate-6"
 					/>
 					<div
 						aria-hidden="true"
-						className="absolute inset-0 rotate-6 translate-y-3 rounded-[24px] bg-white/50 shadow-sm"
+						className="absolute inset-0 rotate-3 translate-y-3 rounded-[24px] bg-white/50 shadow-sm sm:rotate-6"
 					/>
 					<div className="relative">
 						<AnimatePresence mode="wait" initial={false} custom={direction}>

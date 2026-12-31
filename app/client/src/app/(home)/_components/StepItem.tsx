@@ -21,7 +21,7 @@ export function StepItem({
 }: StepItemProps) {
 	return (
 		<motion.li
-			className="rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-7"
+			className="rounded-[24px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-7"
 			initial={{ opacity: 0, x: 40 }}
 			whileInView={{ opacity: 1, x: 0 }}
 			viewport={{ once: true, margin: "-60px" }}
@@ -39,8 +39,11 @@ export function StepItem({
 			<p className="mt-2 max-w-[560px] text-sm leading-relaxed text-on-surface-muted">
 				{description}
 			</p>
-			<p className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface-container-low px-3.5 py-1.5 text-xs font-medium text-on-surface-muted">
-				<span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+			<p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-2xl bg-surface-container-low px-3.5 py-1.5 text-xs font-medium text-on-surface-muted sm:rounded-full">
+				<span
+					aria-hidden="true"
+					className="size-1.5 shrink-0 rounded-full bg-primary"
+				/>
 				{detail}
 			</p>
 		</motion.li>

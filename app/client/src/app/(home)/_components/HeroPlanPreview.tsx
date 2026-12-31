@@ -79,7 +79,7 @@ export function HeroPlanPreview() {
 	return (
 		<figure className="flex h-full w-full min-w-0 max-w-[540px] flex-col justify-self-center lg:justify-self-end">
 			<motion.div
-				className="flex-1 overflow-hidden rounded-[28px] bg-[linear-gradient(155deg,var(--inverse-surface)_0%,var(--inverse-surface-hover)_52%,var(--primary)_100%)] p-5 shadow-[0_24px_50px_rgba(11,13,26,0.22)] sm:p-6"
+				className="flex-1 overflow-hidden rounded-[24px] bg-[linear-gradient(155deg,var(--inverse-surface)_0%,var(--inverse-surface-hover)_52%,var(--primary)_100%)] p-4 shadow-[0_24px_50px_rgba(11,13,26,0.22)] sm:rounded-[28px] sm:p-6"
 				initial={{ opacity: 0, y: 32, rotate: 1.5 }}
 				animate={{ opacity: 1, y: 0, rotate: 0 }}
 				transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
@@ -89,11 +89,11 @@ export function HeroPlanPreview() {
 						<p className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/60">
 							This week
 						</p>
-						<p className="mt-0.5 text-lg font-semibold text-white">
+						<p className="mt-0.5 text-base font-semibold text-white sm:text-lg">
 							Your study plan
 						</p>
 					</div>
-					<span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white">
+					<span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white">
 						<span
 							aria-hidden="true"
 							className="size-1.5 animate-pulse rounded-full bg-highlight-teal"
@@ -119,18 +119,22 @@ export function HeroPlanPreview() {
 									: "bg-white/10 text-white/70",
 							)}
 						>
-							<p className="text-[11px]">{day.day}</p>
-							<p className="text-base font-semibold leading-none">{day.date}</p>
+							<p className="text-[10px] sm:text-[11px]">{day.day}</p>
+							<p className="text-sm font-semibold leading-none sm:text-base">
+								{day.date}
+							</p>
 						</motion.div>
 					))}
 				</motion.div>
 
-				<div className="mt-5 rounded-[20px] bg-white p-4">
-					<div className="flex items-center justify-between gap-4">
+				<div className="mt-5 rounded-[20px] bg-white p-3 sm:p-4">
+					<div className="flex items-center justify-between gap-2 sm:gap-4">
 						<p className="text-sm font-semibold text-on-surface">
 							Tuesday, May 12
 						</p>
-						<p className="text-xs text-on-surface-muted">2h 15m planned</p>
+						<p className="shrink-0 text-[11px] text-on-surface-muted sm:text-xs">
+							2h 15m planned
+						</p>
 					</div>
 					<motion.ol
 						className="mt-3 space-y-2"
@@ -143,9 +147,9 @@ export function HeroPlanPreview() {
 								<motion.li
 									key={`${session.time}-break`}
 									variants={itemVariants}
-									className="flex items-center gap-2.5 px-1 py-0.5 text-xs text-on-surface-muted"
+									className="flex items-center gap-2 px-1 py-0.5 text-[11px] text-on-surface-muted sm:gap-2.5 sm:text-xs"
 								>
-									<span className="w-10 shrink-0">{session.time}</span>
+									<span className="w-9 shrink-0 sm:w-10">{session.time}</span>
 									<Coffee aria-hidden="true" className="size-3.5" />
 									<span>{session.label}</span>
 									<span aria-hidden="true" className="h-px flex-1 bg-outline" />
@@ -155,9 +159,9 @@ export function HeroPlanPreview() {
 									key={`${session.time}-${session.title}`}
 									variants={itemVariants}
 									whileHover={{ x: 4 }}
-									className="flex items-center gap-3 rounded-xl border border-outline p-3"
+									className="flex items-center gap-2 rounded-xl border border-outline p-2.5 sm:gap-3 sm:p-3"
 								>
-									<span className="w-10 shrink-0 text-xs text-on-surface-muted">
+									<span className="w-9 shrink-0 text-[11px] text-on-surface-muted sm:w-10 sm:text-xs">
 										{session.time}
 									</span>
 									<span
@@ -165,14 +169,14 @@ export function HeroPlanPreview() {
 										className={cn("h-9 w-1 shrink-0 rounded-full", session.bar)}
 									/>
 									<div className="min-w-0 flex-1">
-										<p className="truncate text-sm font-semibold text-on-surface">
+										<p className="text-sm font-semibold leading-snug text-on-surface sm:truncate">
 											{session.title}
 										</p>
 										<p className="text-xs text-on-surface-muted">
 											{session.course}
 										</p>
 									</div>
-									<span className="shrink-0 rounded-full bg-surface-container-low px-2 py-1 text-[11px] text-on-surface-muted">
+									<span className="shrink-0 whitespace-nowrap rounded-full bg-surface-container-low px-1.5 py-1 text-[10px] text-on-surface-muted sm:px-2 sm:text-[11px]">
 										{session.minutes} min
 									</span>
 								</motion.li>
@@ -182,7 +186,7 @@ export function HeroPlanPreview() {
 				</div>
 
 				<motion.ul
-					className="mt-5 flex gap-2 overflow-x-auto pb-1"
+					className="mt-5 flex flex-wrap gap-2"
 					aria-label="Plan features"
 					initial="hidden"
 					animate="visible"

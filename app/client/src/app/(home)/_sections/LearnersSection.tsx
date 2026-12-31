@@ -11,7 +11,7 @@ import { Reveal } from "../_components/Reveal";
 import { SectionBadge } from "../_components/SectionBadge";
 
 const card =
-	"h-full rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(11,13,26,0.07)]";
+	"h-full rounded-[24px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6";
 const heading = "text-[15px] font-medium leading-snug text-on-surface";
 
 /** "Who we have helped" bento grid (video beat 5), adapted to Study Planner learners. */
@@ -19,7 +19,7 @@ export function LearnersSection() {
 	return (
 		<section
 			aria-label="Who Study Planner helps"
-			className="px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+			className="px-4 pb-16 sm:px-6 sm:pb-28 lg:px-8"
 		>
 			<Reveal className="text-center">
 				<SectionBadge>For every learner</SectionBadge>
@@ -31,11 +31,11 @@ export function LearnersSection() {
 				</h2>
 			</Reveal>
 
-			<div className="mt-10 grid gap-4 md:grid-cols-3">
+			<div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 md:grid-cols-3">
 				{/* photo tile → study-group tile */}
-				<Reveal className="md:col-span-1">
+				<Reveal className="sm:col-span-2 md:col-span-1">
 					<div
-						className={`${card} relative flex min-h-[190px] flex-col justify-between overflow-hidden bg-[linear-gradient(150deg,var(--inverse-surface-hover),var(--primary))]`}
+						className={`${card} relative flex min-h-[170px] flex-col sm:min-h-[190px] justify-between overflow-hidden bg-[linear-gradient(150deg,var(--inverse-surface-hover),var(--primary))]`}
 					>
 						<p className="text-white">
 							<span className="block text-xs uppercase tracking-[0.08em] text-white/70">
@@ -56,7 +56,7 @@ export function LearnersSection() {
 
 				<Reveal delay={0.08}>
 					<div
-						className={`${card} relative flex min-h-[190px] flex-col items-center overflow-hidden text-center`}
+						className={`${card} relative flex min-h-[170px] flex-col sm:min-h-[190px] items-center overflow-hidden text-center`}
 					>
 						<p className={heading}>
 							Students preparing for{" "}
@@ -101,7 +101,7 @@ export function LearnersSection() {
 				{/* portrait tile */}
 				<Reveal delay={0.16}>
 					<div
-						className={`${card} flex min-h-[190px] flex-col items-center justify-center bg-[linear-gradient(150deg,var(--accent-purple),var(--accent-violet))] text-center text-white`}
+						className={`${card} flex min-h-[170px] flex-col sm:min-h-[190px] items-center justify-center bg-[linear-gradient(150deg,var(--accent-purple),var(--accent-violet))] text-center text-white`}
 					>
 						<Avatar name="Sofia Lima" tone={4} className="size-16 text-lg" />
 						<p className="mt-3 text-sm font-medium">Final-year student</p>
@@ -142,7 +142,7 @@ export function LearnersSection() {
 
 				<Reveal delay={0.08}>
 					<div
-						className={`${card} relative flex min-h-[190px] flex-col items-center overflow-hidden text-center`}
+						className={`${card} relative flex min-h-[170px] flex-col sm:min-h-[190px] items-center overflow-hidden text-center`}
 					>
 						<p className={heading}>
 							<Highlight tone="blue" delay={0.15}>
@@ -216,7 +216,7 @@ export function LearnersSection() {
 					</div>
 				</Reveal>
 
-				<Reveal className="md:col-span-2" delay={0.08}>
+				<Reveal className="sm:col-span-2 md:col-span-2" delay={0.08}>
 					<div className={card}>
 						<p className={heading}>
 							Tutors looking{" "}
@@ -225,17 +225,24 @@ export function LearnersSection() {
 							</Highlight>{" "}
 							of their students against the material
 						</p>
-						<div aria-hidden="true" className="mt-6 flex justify-center gap-2">
+						<div
+							aria-hidden="true"
+							className="mt-6 flex flex-wrap justify-center gap-1.5 sm:gap-2"
+						>
 							{["Amara Chen", "Leo Park", "Maya Rao", "Jonas Weber"].map(
 								(name, i) => (
 									<span
 										key={name}
-										className="flex flex-col items-center gap-2 rounded-2xl bg-background p-4 shadow-sm transition-transform duration-200 hover:-translate-y-1.5"
+										className="flex flex-col items-center gap-1.5 rounded-2xl bg-background p-3 shadow-sm transition-transform duration-200 hover:-translate-y-1.5 sm:gap-2 sm:p-4"
 										style={{
 											transform: `rotate(${(i - 1.5) * 4}deg) translateY(${Math.abs(i - 1.5) * 5}px)`,
 										}}
 									>
-										<Avatar name={name} tone={i} className="size-12 text-sm" />
+										<Avatar
+											name={name}
+											tone={i}
+											className="size-10 text-xs sm:size-12 sm:text-sm"
+										/>
 										<span className="text-[11px] text-on-surface-muted">
 											{name.split(" ")[0]}
 										</span>

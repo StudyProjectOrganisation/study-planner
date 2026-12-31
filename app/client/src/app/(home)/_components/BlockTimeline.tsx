@@ -6,7 +6,7 @@ import { Blocks } from "lucide-react";
 export function BlockTimeline() {
 	return (
 		<motion.article
-			className="h-full rounded-[24px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
+			className="h-full rounded-[24px] bg-white p-4 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
 			initial={{ opacity: 0, y: 24 }}
 			whileInView={{ opacity: 1, y: 0 }}
 			viewport={{ once: true, margin: "-60px" }}
@@ -26,15 +26,15 @@ export function BlockTimeline() {
 				</div>
 			</div>
 
-			<div className="mt-5 rounded-[20px] bg-background p-4 sm:p-5">
-				<div className="flex items-stretch gap-1.5">
-					<div className="flex h-11 flex-1 items-center justify-center rounded-full bg-primary px-2 text-xs font-medium text-white">
+			<div className="mt-5 rounded-[20px] bg-background p-3.5 sm:p-5">
+				<div className="flex items-stretch gap-1 sm:gap-1.5">
+					<div className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium whitespace-nowrap text-white sm:px-2 sm:text-xs">
 						45 min focus
 					</div>
-					<div className="flex h-11 w-16 items-center justify-center rounded-full border border-dashed border-outline-variant bg-white px-1 text-center text-xs text-on-surface-muted">
+					<div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-full border border-dashed border-outline-variant bg-white px-1 text-center text-[10px] whitespace-nowrap text-on-surface-muted sm:w-16 sm:text-xs">
 						15m break
 					</div>
-					<div className="flex h-11 flex-1 items-center justify-center rounded-full bg-primary px-2 text-xs font-medium text-white">
+					<div className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium whitespace-nowrap text-white sm:px-2 sm:text-xs">
 						45 min focus
 					</div>
 				</div>

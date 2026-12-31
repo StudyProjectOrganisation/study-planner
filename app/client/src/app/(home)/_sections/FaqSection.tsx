@@ -44,7 +44,7 @@ export function FaqSection() {
 	return (
 		<section
 			id="faq"
-			className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+			className="scroll-mt-24 px-4 pb-16 sm:px-6 sm:pb-28 lg:px-8"
 		>
 			<div className="mx-auto max-w-[820px] text-center">
 				<Reveal>
@@ -57,7 +57,7 @@ export function FaqSection() {
 					</h2>
 				</Reveal>
 
-				<div className="mt-10 space-y-3 text-left">
+				<div className="mt-8 space-y-3 text-left sm:mt-10">
 					{shown.map((faq) => (
 						<FaqItem key={faq.question} {...faq} />
 					))}
@@ -68,7 +68,7 @@ export function FaqSection() {
 					whileTap={{ scale: 0.96 }}
 					aria-expanded={expanded}
 					onClick={() => setExpanded((v) => !v)}
-					className="mt-8 inline-flex h-11 items-center rounded-full bg-inverse-surface px-7 text-sm font-medium text-white transition-colors hover:bg-inverse-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+					className="mt-8 inline-flex h-11 w-full items-center justify-center rounded-full bg-inverse-surface px-7 text-sm font-medium text-white transition-colors hover:bg-inverse-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:w-auto sm:min-w-[150px]"
 				>
 					{expanded ? "View less" : "View more"}
 				</motion.button>

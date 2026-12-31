@@ -67,12 +67,12 @@ export function Footer() {
 		<footer className="px-3 pb-3 sm:px-5 sm:pb-5">
 			<div
 				aria-hidden="true"
-				className="relative z-0 -mb-12 flex justify-center gap-3 px-4"
+				className="relative z-0 -mb-12 flex justify-center gap-2 px-4 sm:gap-3"
 			>
 				{peekTiles.map((tile, i) => (
 					<motion.span
 						key={tile.name}
-						className={`flex size-28 shrink-0 flex-col items-center rounded-[20px] pt-4 shadow-lg ring-4 ring-white sm:size-36 ${tile.tone} ${tile.rotate}`}
+						className={`flex size-20 shrink-0 flex-col items-center rounded-[20px] pt-3 shadow-lg ring-4 ring-white min-[480px]:size-24 sm:pt-4 lg:size-36 ${tile.tone} ${tile.rotate} ${i >= 3 ? "max-sm:hidden" : ""}`}
 						initial={{ opacity: 0, y: 36 }}
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true, margin: "-40px" }}
@@ -84,7 +84,7 @@ export function Footer() {
 						}}
 						whileHover={{ y: -6 }}
 					>
-						<span className="flex size-12 items-center justify-center rounded-full bg-white text-sm font-bold text-inverse-surface shadow-md ring-4 ring-white/40">
+						<span className="flex size-10 items-center justify-center rounded-full bg-white text-xs font-bold text-inverse-surface shadow-md ring-4 ring-white/40 sm:size-12 sm:text-sm">
 							{initialsOf(tile.name)}
 						</span>
 						<span className="mt-1.5 hidden text-xs font-medium text-white drop-shadow sm:block">
@@ -154,7 +154,7 @@ export function Footer() {
 					</div>
 				</div>
 
-				<div className="mt-14 flex flex-col gap-2 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+				<div className="mt-10 flex flex-col gap-2 text-xs text-white/60 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
 					<p className="flex gap-5">
 						<Link
 							href="#"

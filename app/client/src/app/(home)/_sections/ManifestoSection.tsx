@@ -17,7 +17,7 @@ function IconChip({
 	return (
 		<span
 			aria-hidden="true"
-			className={`mx-1 inline-flex size-7 shrink-0 translate-y-1 items-center justify-center rounded-lg align-baseline text-sm font-bold ${tones[tone]} ${className}`}
+			className={`mx-1 inline-flex size-6 shrink-0 translate-y-1 items-center justify-center rounded-lg align-baseline text-xs font-bold sm:size-7 sm:text-sm ${tones[tone]} ${className}`}
 		>
 			{tone === "yellow" ? (
 				"≠"
@@ -33,15 +33,15 @@ function IconChip({
 /** Large marker-highlighted manifesto statement (video beat 2). */
 export function ManifestoSection() {
 	return (
-		<section className="px-5 py-20 sm:px-10 sm:py-28 lg:px-16">
+		<section className="px-4 py-16 sm:px-10 sm:py-28 lg:px-16">
 			<div className="relative mx-auto max-w-[860px]">
 				<Sparkle
 					aria-hidden="true"
-					className="absolute -left-4 -top-10 size-10 text-primary sm:-left-12"
+					className="absolute -left-12 -top-10 hidden size-10 text-primary sm:block"
 					strokeWidth={1.5}
 				/>
 				<Reveal>
-					<p className="font-heading text-[clamp(1.6rem,3.4vw,2.6rem)] font-medium leading-[1.35] tracking-[-0.01em] text-on-surface">
+					<p className="font-heading text-[clamp(1.45rem,3.4vw,2.6rem)] font-medium leading-[1.4] tracking-[-0.01em] text-on-surface sm:leading-[1.35]">
 						Copying notes <IconChip tone="yellow" className="" /> learning. Use
 						Study Planner to{" "}
 						<Highlight tone="orange" delay={0.15}>

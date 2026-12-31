@@ -6,9 +6,9 @@ import { Reveal } from "../_components/Reveal";
 
 export function HeroSection() {
 	return (
-		<section className="px-4 pt-6 sm:px-6 lg:px-8">
+		<section className="px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
 			<div className="grid items-stretch gap-4 lg:grid-cols-2">
-				<div className="relative flex flex-col justify-center overflow-hidden rounded-[28px] bg-white p-8 shadow-[0_1px_3px_rgba(11,13,26,0.06)] sm:p-12">
+				<div className="relative flex flex-col justify-center overflow-hidden rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(11,13,26,0.06)] sm:rounded-[28px] sm:p-12">
 					{/* teal ray doodle, top-right of the headline (video) */}
 					<svg
 						aria-hidden="true"
@@ -36,13 +36,13 @@ export function HeroSection() {
 					</svg>
 
 					<Reveal y={16}>
-						<span className="flex size-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--highlight-teal),var(--primary))] text-white shadow-[0_6px_16px_rgba(37,224,184,0.40)]">
+						<span className="flex size-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--highlight-teal),var(--primary))] text-white shadow-[0_6px_16px_rgba(37,224,184,0.40)] sm:size-12">
 							<Sparkles aria-hidden="true" className="size-6" strokeWidth={2} />
 						</span>
 					</Reveal>
 
 					<Reveal delay={0.1}>
-						<h1 className="mt-7 max-w-[480px] font-heading text-[clamp(2.1rem,4.2vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-on-surface">
+						<h1 className="mt-6 max-w-[480px] font-heading text-[clamp(2rem,4.2vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-on-surface sm:mt-7">
 							Turn any syllabus into a{" "}
 							<Highlight tone="yellow" delay={0.35}>
 								study plan
@@ -59,22 +59,29 @@ export function HeroSection() {
 					</Reveal>
 
 					<Reveal delay={0.3}>
-						<div className="mt-8 flex flex-wrap items-center gap-3">
-							<CtaLink href="/sign-up">
+						<div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+							<CtaLink
+								href="/sign-up"
+								className="h-12 w-full text-base sm:h-11 sm:w-auto sm:text-sm"
+							>
 								Get started
 								<ArrowRight
 									aria-hidden="true"
 									className="size-4 transition-transform duration-150 ease-out group-hover/button:translate-x-0.5 motion-reduce:transition-none"
 								/>
 							</CtaLink>
-							<CtaLink href="#how-it-works" variant="dark">
+							<CtaLink
+								href="#how-it-works"
+								variant="dark"
+								className="h-12 w-full text-base sm:h-11 sm:w-auto sm:text-sm"
+							>
 								See how it works
 							</CtaLink>
 						</div>
 					</Reveal>
 
 					<Reveal delay={0.4}>
-						<ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-on-surface-muted">
+						<ul className="mt-7 flex flex-col gap-2 text-sm text-on-surface-muted sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-2">
 							{[
 								"Built from your own course PDFs",
 								"Realistic time estimates",

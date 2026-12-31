@@ -9,44 +9,44 @@ const arcAvatars = [
 	{
 		name: "Amara Chen",
 		tone: 0,
-		className: "left-[16%] top-10",
-		size: "size-11 text-xs",
+		className: "left-[2%] top-12 sm:left-[16%] sm:top-10",
+		size: "size-9 text-[10px] sm:size-11 sm:text-xs",
 	},
 	{
 		name: "Leo Park",
 		tone: 1,
-		className: "left-[31%] top-3",
-		size: "size-9 text-xs",
+		className: "left-[20%] top-6 sm:left-[31%] sm:top-3",
+		size: "size-8 text-[10px] sm:size-9 sm:text-xs",
 	},
 	{
 		name: "Maya Rao",
 		tone: 2,
-		className: "left-[47%] top-0",
-		size: "size-14 text-sm",
+		className: "left-[38%] top-2 sm:left-[47%] sm:top-0",
+		size: "size-11 text-xs sm:size-14 sm:text-sm",
 	},
 	{
 		name: "Jonas Weber",
 		tone: 3,
-		className: "left-[63%] top-5",
-		size: "size-9 text-xs",
+		className: "left-[58%] top-5 sm:left-[63%] sm:top-5",
+		size: "size-8 text-[10px] sm:size-9 sm:text-xs",
 	},
 	{
 		name: "Sofia Lima",
 		tone: 4,
-		className: "left-[76%] top-12",
-		size: "size-11 text-xs",
+		className: "left-[78%] top-12 sm:left-[76%] sm:top-12",
+		size: "size-9 text-[10px] sm:size-11 sm:text-xs",
 	},
 	{
 		name: "Ben Osei",
 		tone: 1,
-		className: "left-[38%] top-16",
-		size: "size-10 text-xs",
+		className: "left-[26%] top-16 sm:left-[38%] sm:top-16",
+		size: "size-8 text-[10px] sm:size-10 sm:text-xs",
 	},
 	{
 		name: "Ana Novak",
 		tone: 3,
-		className: "left-[58%] top-14",
-		size: "size-10 text-xs",
+		className: "left-[64%] top-16 sm:left-[58%] sm:top-14",
+		size: "size-8 text-[10px] sm:size-10 sm:text-xs",
 	},
 ];
 
@@ -55,9 +55,9 @@ export function ProofSection() {
 	return (
 		<section
 			aria-label="What Study Planner does"
-			className="px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+			className="px-4 pb-16 sm:px-6 sm:pb-28 lg:px-8"
 		>
-			<div className="relative overflow-hidden pt-10 pb-10">
+			<div className="relative overflow-hidden pt-8 pb-10 sm:pt-10">
 				{/* dotted globe arc */}
 				<motion.div
 					aria-hidden="true"
@@ -67,10 +67,10 @@ export function ProofSection() {
 					viewport={{ once: true, margin: "-80px" }}
 					transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
 				/>
-				{/* avatars pop in along the arc */}
+				{/* avatars pop in along the arc; -40px margin so edge avatars still intersect the root on mobile */}
 				<div
 					aria-hidden="true"
-					className="pointer-events-none absolute inset-x-0 top-0 h-[200px]"
+					className="pointer-events-none absolute inset-x-0 top-0 h-[160px] sm:h-[200px]"
 				>
 					{arcAvatars.map((avatar, i) => (
 						<motion.span
@@ -78,7 +78,7 @@ export function ProofSection() {
 							className={`absolute ${avatar.className}`}
 							initial={{ opacity: 0, scale: 0, y: 12 }}
 							whileInView={{ opacity: 1, scale: 1, y: 0 }}
-							viewport={{ once: true, margin: "-80px" }}
+							viewport={{ once: true, margin: "-40px" }}
 							transition={{
 								type: "spring",
 								stiffness: 260,
@@ -96,7 +96,7 @@ export function ProofSection() {
 				</div>
 
 				<motion.div
-					className="relative mx-auto mt-[130px] max-w-[620px] rounded-[28px] bg-white px-6 py-10 text-center shadow-[0_12px_40px_rgba(11,13,26,0.08)] sm:px-12"
+					className="relative mx-auto mt-[104px] max-w-[620px] rounded-[24px] bg-white px-5 py-8 text-center shadow-[0_12px_40px_rgba(11,13,26,0.08)] sm:mt-[130px] sm:rounded-[28px] sm:px-12 sm:py-10"
 					initial={{ opacity: 0, y: 36 }}
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true, margin: "-80px" }}
@@ -107,7 +107,7 @@ export function ProofSection() {
 						Every course, in one calm plan
 					</h2>
 
-					<div className="mt-8 flex items-start justify-between gap-6 rounded-[20px] bg-background p-5 text-left sm:p-6">
+					<div className="mt-8 flex items-start justify-between gap-4 rounded-[20px] bg-background p-4 text-left sm:gap-6 sm:p-6">
 						<div>
 							<p className="text-sm font-semibold text-on-surface">
 								Study Planner
@@ -119,11 +119,15 @@ export function ProofSection() {
 							</ol>
 						</div>
 						<motion.span
-							className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--highlight-teal),var(--primary))] text-white"
+							className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--highlight-teal),var(--primary))] text-white sm:size-12"
 							whileHover={{ rotate: 12, scale: 1.08 }}
 							transition={{ type: "spring", stiffness: 300, damping: 16 }}
 						>
-							<Sparkles aria-hidden="true" className="size-6" strokeWidth={2} />
+							<Sparkles
+								aria-hidden="true"
+								className="size-5 sm:size-6"
+								strokeWidth={2}
+							/>
 						</motion.span>
 					</div>
 				</motion.div>

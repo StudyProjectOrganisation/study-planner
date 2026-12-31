@@ -23,7 +23,7 @@ export function PlanPreviewSection() {
 	return (
 		<section
 			id="preview"
-			className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+			className="scroll-mt-24 px-4 pb-16 sm:px-6 sm:pb-28 lg:px-8"
 		>
 			<Reveal>
 				<div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -45,9 +45,12 @@ export function PlanPreviewSection() {
 
 			<Reveal y={40} delay={0.1}>
 				<figure data-sample="true" className="mt-10">
-					<div className="select-none overflow-hidden rounded-[28px] bg-white shadow-[0_16px_40px_rgba(11,13,26,0.10)]">
+					<div className="select-none overflow-hidden rounded-[24px] bg-white shadow-[0_16px_40px_rgba(11,13,26,0.10)] sm:rounded-[28px]">
 						<div className="flex items-center gap-3 border-b border-outline bg-white px-4 py-3 sm:px-5">
-							<div aria-hidden="true" className="flex items-center gap-1.5">
+							<div
+								aria-hidden="true"
+								className="flex shrink-0 items-center gap-1.5"
+							>
 								<span className="size-2.5 rounded-full bg-highlight-orange" />
 								<span className="size-2.5 rounded-full bg-highlight-yellow" />
 								<span className="size-2.5 rounded-full bg-highlight-teal" />
@@ -60,7 +63,7 @@ export function PlanPreviewSection() {
 								/>
 								<span className="truncate">Study Planner / Plan</span>
 							</div>
-							<span className="inline-flex shrink-0 items-center rounded-full bg-surface-container-low px-2.5 py-1 text-xs font-medium text-on-surface-muted">
+							<span className="hidden shrink-0 items-center rounded-full bg-surface-container-low px-2.5 py-1 text-xs font-medium whitespace-nowrap text-on-surface-muted sm:inline-flex">
 								Sample preview
 							</span>
 						</div>

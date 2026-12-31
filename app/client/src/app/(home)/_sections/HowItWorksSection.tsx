@@ -37,9 +37,9 @@ export function HowItWorksSection() {
 	return (
 		<section
 			id="how-it-works"
-			className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+			className="scroll-mt-24 px-4 pb-16 sm:px-6 sm:pb-28 lg:px-8"
 		>
-			<div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+			<div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
 				<div className="lg:sticky lg:top-32 lg:self-start">
 					<Reveal>
 						<SectionBadge>How it works</SectionBadge>
@@ -55,7 +55,7 @@ export function HowItWorksSection() {
 							today.
 						</p>
 					</Reveal>
-					<div className="mt-8 hidden max-w-[380px] rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(11,13,26,0.07)] lg:block">
+					<div className="mt-8 max-w-[380px] rounded-[24px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6">
 						<p className="text-xs font-medium uppercase tracking-[0.08em] text-on-surface-muted">
 							Built into every plan
 						</p>

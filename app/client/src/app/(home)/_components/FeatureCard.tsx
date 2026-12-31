@@ -34,16 +34,16 @@ export function FeatureCard({
 		return (
 			<motion.article
 				className={cn(
-					"flex flex-col items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--primary),var(--accent-purple))] px-3 py-6 text-center text-white shadow-[0_6px_16px_rgba(43,157,244,0.30)]",
+					"flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--primary),var(--accent-purple))] px-3 py-6 text-center text-white shadow-[0_6px_16px_rgba(43,157,244,0.30)]",
 					className,
 				)}
 				whileHover={{ y: -3 }}
 				{...reveal}
 			>
-				<span className="flex size-10 items-center justify-center rounded-full bg-white/20">
+				<span className="flex size-9 items-center justify-center rounded-full bg-white/20 sm:size-10">
 					<Icon aria-hidden="true" className="size-5" strokeWidth={2} />
 				</span>
-				<h3 className="flex items-center gap-1 text-sm font-medium">
+				<h3 className="flex flex-wrap items-center justify-center gap-1 text-[13px] leading-tight font-medium sm:text-sm">
 					<span aria-hidden="true">+</span> {title}
 				</h3>
 				<p className="sr-only">{description}</p>
@@ -54,7 +54,7 @@ export function FeatureCard({
 	return (
 		<motion.article
 			className={cn(
-				"flex items-center justify-between gap-5 rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(11,13,26,0.07)]",
+				"flex items-center justify-between gap-4 rounded-[20px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:gap-5 sm:p-6",
 				className,
 			)}
 			{...reveal}
@@ -65,7 +65,7 @@ export function FeatureCard({
 					{description}
 				</p>
 			</div>
-			<span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+			<span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary sm:size-12">
 				<Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
 			</span>
 		</motion.article>

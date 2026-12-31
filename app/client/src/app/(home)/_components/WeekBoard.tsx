@@ -58,7 +58,7 @@ const week = [
 export function WeekBoard() {
 	return (
 		<motion.article
-			className="flex h-full min-w-0 flex-col rounded-[24px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
+			className="flex h-full min-w-0 flex-col rounded-[24px] bg-white p-4 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
 			initial={{ opacity: 0, y: 24 }}
 			whileInView={{ opacity: 1, y: 0 }}
 			viewport={{ once: true, margin: "-60px" }}
@@ -79,11 +79,11 @@ export function WeekBoard() {
 				</span>
 			</div>
 
-			<div className="mt-5 overflow-x-auto rounded-[20px] bg-background p-4 sm:p-5">
-				<div className="grid min-w-[520px] grid-cols-5 gap-2.5">
+			<div className="mt-5 rounded-[20px] bg-background p-3 sm:overflow-x-auto sm:p-5">
+				<div className="grid gap-3 sm:min-w-[520px] sm:grid-cols-5 sm:gap-2.5">
 					{week.map((day) => (
-						<div key={day.day} className="flex flex-col gap-2">
-							<div className="flex items-baseline justify-between gap-2 px-0.5">
+						<div key={day.day} className="flex flex-row gap-2 sm:flex-col">
+							<div className="flex w-11 shrink-0 flex-col items-start justify-center gap-0.5 px-0.5 sm:w-auto sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
 								<span className="text-xs font-medium text-on-surface">
 									{day.day}
 								</span>
@@ -91,11 +91,11 @@ export function WeekBoard() {
 									{day.date}
 								</span>
 							</div>
-							<div className="flex min-h-[140px] flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_1px_2px_rgba(11,13,26,0.05)]">
+							<div className="flex min-h-0 flex-1 flex-row gap-2 rounded-2xl bg-white p-2 shadow-[0_1px_2px_rgba(11,13,26,0.05)] sm:min-h-[140px] sm:flex-col">
 								{day.blocks.map((block) => (
 									<div
 										key={block.title}
-										className="rounded-xl bg-background p-2"
+										className="flex-1 rounded-xl bg-background p-2 sm:flex-none"
 									>
 										<span
 											aria-hidden="true"
