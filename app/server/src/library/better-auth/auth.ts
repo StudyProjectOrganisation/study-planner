@@ -13,7 +13,7 @@ if (existsSync(envPath)) {
 	process.loadEnvFile(envPath);
 }
 
-const { dbUrl, googleId, googleSecret } = appConfig();
+const { dbUrl, googleId, googleSecret, clientPort } = appConfig();
 const { secret, baseUrl } = authConfig();
 
 const prisma = new PrismaClient({
@@ -23,6 +23,7 @@ const prisma = new PrismaClient({
 export const auth = betterAuth({
 	secret,
 	baseURL: baseUrl,
+	trustedOrigins: [`http://localhost:${clientPort}`],
 	database: prismaAdapter(prisma, { provider: "sqlite" }),
 	emailAndPassword: {
 		enabled: true,
