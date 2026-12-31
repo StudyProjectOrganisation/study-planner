@@ -1,17 +1,17 @@
 import os
 import sys
 import re
+import json
 
 sys.path.insert(0, os.path.dirname(__file__))
 
 from TopicExtractor import Topic_Returner
 from ExtractingTitleOfPDF import extract_universal_title
-from clustering import cluster_topics
+from clustering import Run_ClusteringModel
+from blocks import run_scheduler
 
 
 def clean_course_name(raw_title):
-    # extract_universal_title kabhi "Visual Title: X" ya "Header Text: X" deta hai,
-    # hume sirf X chahiye
     cleaned = re.sub(r"^(Visual Title|Header Text):\s*", "", raw_title).strip()
     return cleaned
 
@@ -23,8 +23,7 @@ def build_topics_from_pdfs(pdf_paths):
         course = clean_course_name(raw_title)
         topics = Topic_Returner(pdf_path)
         print(f"{pdf_path} -> course: {course}, topics found: {len(topics)}")
-        for t in topics:
-            all_topics.append((t, course))
+        all_topics.extend(topics)
     return all_topics
 
 
@@ -39,13 +38,8 @@ if __name__ == "__main__":
 
     topics = build_topics_from_pdfs(pdf_files)
     print(f"\nTotal topics collected: {len(topics)}")
-    for t in topics:
-        print(" -", t)
 
     if topics:
-        clusters = cluster_topics(topics, threshold=0.6)
-        print(f"\n{len(clusters)} cross-course clusters found:")
-        for c in clusters:
-            print(f"\nCluster {c['cluster_id']} ({', '.join(c['courses'])})")
-            for item in c["topics"]:
-                print(f"  - {item['topic']}  [{item['course']}]")
+        clusters_json = Run_ClusteringModel(topics)
+        clusters = json.loads(clusters_json)
+        run_scheduler(clusters)
