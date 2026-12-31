@@ -1,10 +1,13 @@
 #NOTE:THIS is the requirements of the parts we've done so far
-ollama
-pydantic
+ortools
 numpy
-sklearn
+scikit-learn
+ollama
+pypdf
+keybert
 langchain-community
 langchain-text-splitters
-keybert
+pydantic
+
 #for the calendar integration I'll add langgraph but as that hasn't been started yet it'll be added later
 
