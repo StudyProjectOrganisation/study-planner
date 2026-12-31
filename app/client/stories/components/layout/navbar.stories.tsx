@@ -6,6 +6,13 @@ const meta = {
 	title: "Components/Layout/Navbar",
 	component: Navbar,
 	parameters: { layout: "fullscreen" },
+	decorators: [
+		(Story) => (
+			<div className="bg-page-frame p-2">
+				<Story />
+			</div>
+		),
+	],
 } satisfies Meta<typeof Navbar>;
 
 export default meta;
@@ -15,13 +22,11 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("link", { name: /Study Planner/ }),
+			canvas.getByRole("link", { name: /study planner/i }),
 		).toBeVisible();
 		await expect(
 			canvas.getByRole("navigation", { name: "Primary" }),
 		).toBeVisible();
-		await expect(
-			canvas.getByRole("link", { name: "Create plan" }),
-		).toBeVisible();
+		await expect(canvas.getByRole("link", { name: "Sign in" })).toBeVisible();
 	},
 };

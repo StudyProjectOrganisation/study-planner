@@ -3,25 +3,18 @@ import { describe, expect, it } from "vitest";
 import { Footer } from "./Footer";
 
 describe("Footer", () => {
-	it("renders brand, link groups and copyright", () => {
+	it("renders brand, footer nav and copyright", () => {
 		render(<Footer />);
 
 		expect(
-			screen.getByRole("link", { name: /Study Planner/ }).getAttribute("href"),
+			screen.getByRole("link", { name: /study planner/i }).getAttribute("href"),
 		).toBe("/");
-		for (const group of ["Product", "Get started", "Source"]) {
-			expect(screen.getByText(group)).toBeTruthy();
-		}
-		for (const label of [
-			"Features",
-			"How it works",
-			"Preview",
-			"FAQ",
-			"Create an account",
-			"Sign in",
-		]) {
+		expect(screen.getByRole("navigation", { name: "Footer" })).toBeTruthy();
+		for (const label of ["Features", "How it works", "Preview", "FAQ"]) {
 			expect(screen.getByRole("link", { name: label })).toBeTruthy();
 		}
+		expect(screen.getByText("Privacy Policy")).toBeTruthy();
+		expect(screen.getByText("Terms and Conditions")).toBeTruthy();
 		expect(
 			screen.getByText("© 2026 Study Planner. All rights reserved."),
 		).toBeTruthy();

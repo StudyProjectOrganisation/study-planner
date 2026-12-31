@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import { CalendarDays } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -7,7 +10,7 @@ const week = [
 		date: "11",
 		blocks: [
 			{ title: "Eigenvalues", minutes: 45, dotColor: "bg-primary" },
-			{ title: "Gradient descent", minutes: 45, dotColor: "bg-accent-blue" },
+			{ title: "Gradient descent", minutes: 45, dotColor: "bg-highlight-teal" },
 		],
 	},
 	{
@@ -15,22 +18,30 @@ const week = [
 		date: "12",
 		blocks: [
 			{ title: "Diagonalization", minutes: 45, dotColor: "bg-primary" },
-			{ title: "Newton's laws", minutes: 45, dotColor: "bg-on-surface" },
+			{ title: "Newton's laws", minutes: 45, dotColor: "bg-highlight-orange" },
 		],
 	},
 	{
 		day: "Wed",
 		date: "13",
 		blocks: [
-			{ title: "SQL joins", minutes: 60, dotColor: "bg-outline-strong" },
-			{ title: "Linear regression", minutes: 45, dotColor: "bg-accent-blue" },
+			{ title: "SQL joins", minutes: 60, dotColor: "bg-accent-purple" },
+			{
+				title: "Linear regression",
+				minutes: 45,
+				dotColor: "bg-highlight-teal",
+			},
 		],
 	},
 	{
 		day: "Thu",
 		date: "14",
 		blocks: [
-			{ title: "Energy conservation", minutes: 45, dotColor: "bg-on-surface" },
+			{
+				title: "Energy conservation",
+				minutes: 45,
+				dotColor: "bg-highlight-orange",
+			},
 			{ title: "Vector spaces", minutes: 45, dotColor: "bg-primary" },
 		],
 	},
@@ -38,7 +49,7 @@ const week = [
 		day: "Fri",
 		date: "15",
 		blocks: [
-			{ title: "Probability", minutes: 45, dotColor: "bg-outline-strong" },
+			{ title: "Probability", minutes: 45, dotColor: "bg-accent-purple" },
 			{ title: "Weekly review", minutes: 45, dotColor: "bg-primary" },
 		],
 	},
@@ -46,39 +57,45 @@ const week = [
 
 export function WeekBoard() {
 	return (
-		<article className="flex min-w-0 flex-col rounded-lg border border-outline bg-background p-5 sm:p-6">
+		<motion.article
+			className="flex h-full min-w-0 flex-col rounded-[24px] bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
+			initial={{ opacity: 0, y: 24 }}
+			whileInView={{ opacity: 1, y: 0 }}
+			viewport={{ once: true, margin: "-60px" }}
+			transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+		>
 			<div className="flex items-start justify-between gap-4">
 				<div>
-					<h3 className="type-headline-md text-on-surface">
+					<h3 className="text-lg font-semibold text-on-surface">
 						Your week, balanced
 					</h3>
-					<p className="mt-1 type-body-sm text-on-surface-muted">
+					<p className="mt-1 text-sm text-on-surface-muted">
 						Study blocks spread evenly across five days.
 					</p>
 				</div>
-				<span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-outline bg-surface-container-low px-2.5 py-1 type-caption text-on-surface-muted">
+				<span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-container-low px-2.5 py-1 text-xs text-on-surface-muted">
 					<CalendarDays aria-hidden="true" className="size-3.5" />
 					Week 6
 				</span>
 			</div>
 
-			<div className="mt-5 overflow-x-auto rounded-lg bg-surface-container-low p-4 sm:p-5">
+			<div className="mt-5 overflow-x-auto rounded-[20px] bg-background p-4 sm:p-5">
 				<div className="grid min-w-[520px] grid-cols-5 gap-2.5">
 					{week.map((day) => (
 						<div key={day.day} className="flex flex-col gap-2">
 							<div className="flex items-baseline justify-between gap-2 px-0.5">
-								<span className="type-caption font-medium text-on-surface">
+								<span className="text-xs font-medium text-on-surface">
 									{day.day}
 								</span>
-								<span className="type-caption text-on-surface-muted">
+								<span className="text-xs text-on-surface-muted">
 									{day.date}
 								</span>
 							</div>
-							<div className="flex min-h-[140px] flex-col gap-2 rounded-md border border-outline bg-background p-2">
+							<div className="flex min-h-[140px] flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_1px_2px_rgba(11,13,26,0.05)]">
 								{day.blocks.map((block) => (
 									<div
 										key={block.title}
-										className="rounded-sm bg-surface-container-low p-2"
+										className="rounded-xl bg-background p-2"
 									>
 										<span
 											aria-hidden="true"
@@ -87,10 +104,10 @@ export function WeekBoard() {
 												block.dotColor,
 											)}
 										/>
-										<p className="type-caption font-medium leading-tight text-on-surface">
+										<p className="text-xs font-medium leading-tight text-on-surface">
 											{block.title}
 										</p>
-										<p className="mt-1 type-caption text-on-surface-muted">
+										<p className="mt-1 text-xs text-on-surface-muted">
 											{block.minutes} min
 										</p>
 									</div>
@@ -100,6 +117,6 @@ export function WeekBoard() {
 					))}
 				</div>
 			</div>
-		</article>
+		</motion.article>
 	);
 }

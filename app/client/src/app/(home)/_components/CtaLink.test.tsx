@@ -3,18 +3,19 @@ import { describe, expect, it } from "vitest";
 import { CtaLink } from "./CtaLink";
 
 describe("CtaLink", () => {
-	it("renders a link with the href and children", () => {
-		render(<CtaLink href="/sign-up">Create my study plan</CtaLink>);
+	it("renders a blue pill link by default", () => {
+		render(<CtaLink href="/sign-up">Get started</CtaLink>);
 
-		const link = screen.getByRole("link", { name: "Create my study plan" });
+		const link = screen.getByRole("link", { name: "Get started" });
 		expect(link.getAttribute("href")).toBe("/sign-up");
 		expect(link.className).toContain("bg-primary");
+		expect(link.className).toContain("rounded-full");
 		expect(link.className).toContain("h-11");
 	});
 
 	it.each([
-		["outline", "border-outline-strong"],
-		["ghost", "bg-surface-container-low"],
+		["dark", "bg-inverse-surface"],
+		["outline", "border-inverse-surface"],
 	] as const)("applies the %s variant styles", (variant, className) => {
 		render(
 			<CtaLink href="#features" variant={variant}>

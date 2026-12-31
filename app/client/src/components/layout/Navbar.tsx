@@ -1,6 +1,8 @@
-import { BookOpenCheck } from "lucide-react";
+"use client";
+
+import { motion } from "framer-motion";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
-import { CtaLink } from "@/app/(home)/_components/CtaLink";
 import { MobileMenu } from "./MobileNavbar";
 
 const navItems = [
@@ -11,25 +13,27 @@ const navItems = [
 ];
 
 const focusRing =
-	"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+	"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 
+/** Floating pill navbar (video design): logo, links, black Sign in pill. */
 export function Navbar() {
 	return (
-		<header className="sticky top-0 z-50 border-b border-outline bg-background">
-			<div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+		<motion.header
+			className="sticky top-3 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
+			initial={{ opacity: 0, y: -24 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+		>
+			<div className="mx-auto flex h-14 w-full max-w-[980px] items-center justify-between gap-3 rounded-full bg-white py-2 pl-4 pr-2 shadow-[0_4px_24px_rgba(11,13,26,0.10)]">
 				<Link
 					href="/"
-					className={`group flex items-center gap-2.5 rounded-md outline-none ${focusRing}`}
+					className={`flex items-center gap-2 rounded-full ${focusRing}`}
 				>
-					<span className="flex size-8 items-center justify-center rounded-md bg-primary text-on-primary transition-colors duration-150 group-hover:bg-primary-hover">
-						<BookOpenCheck
-							aria-hidden="true"
-							className="size-[18px]"
-							strokeWidth={2}
-						/>
+					<span className="flex size-8 items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--highlight-teal),var(--primary))] text-white">
+						<Sparkles aria-hidden="true" className="size-4.5" strokeWidth={2} />
 					</span>
-					<span className="font-heading text-[18px] font-semibold tracking-[-0.01em] text-on-surface">
-						Study Planner
+					<span className="text-[17px] font-semibold tracking-[-0.01em] text-on-surface">
+						study planner
 					</span>
 				</Link>
 
@@ -38,27 +42,23 @@ export function Navbar() {
 						<Link
 							key={item.href}
 							href={item.href}
-							className={`rounded-md px-3.5 py-2 text-sm text-on-surface-muted transition-colors duration-150 ease-out hover:bg-surface-container-low hover:text-on-surface ${focusRing}`}
+							className={`rounded-full px-3.5 py-2 text-sm text-on-surface-muted transition-colors duration-150 ease-out hover:bg-surface-container-low hover:text-on-surface ${focusRing}`}
 						>
 							{item.label}
 						</Link>
 					))}
 				</nav>
 
-				<div className="flex items-center gap-2 sm:gap-3">
+				<div className="flex items-center gap-2">
 					<MobileMenu items={navItems} />
-
 					<Link
 						href="/sign-in"
-						className={`hidden rounded-md px-3 py-2 text-sm font-medium text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-low sm:inline-flex ${focusRing}`}
+						className={`hidden rounded-full bg-inverse-surface px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-inverse-surface-hover sm:inline-flex ${focusRing}`}
 					>
 						Sign in
 					</Link>
-					<CtaLink href="/sign-up" size="sm">
-						Create plan
-					</CtaLink>
 				</div>
 			</div>
-		</header>
+		</motion.header>
 	);
 }

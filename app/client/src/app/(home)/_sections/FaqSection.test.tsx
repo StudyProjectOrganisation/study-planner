@@ -3,21 +3,26 @@ import { describe, expect, it } from "vitest";
 import { FaqSection } from "./FaqSection";
 
 describe("FaqSection", () => {
-	it("renders all five questions and expands the clicked one", () => {
+	it("shows three questions first and reveals the rest with View more", () => {
 		render(<FaqSection />);
 
 		expect(
-			screen.getByRole("heading", { name: "Questions, answered." }),
+			screen.getByRole("heading", { name: /Frequently asked questions/ }),
 		).toBeTruthy();
-		for (const question of [
-			"What can I upload?",
-			"How are time estimates made?",
-			"What is a study block?",
-			"Can I plan more than one course at once?",
-			"Do I need to build the schedule myself?",
-		]) {
-			expect(screen.getByRole("heading", { name: question })).toBeTruthy();
-		}
+		expect(screen.getByText("What can I upload?")).toBeTruthy();
+		expect(screen.getByText("What is a study block?")).toBeTruthy();
+		expect(
+			screen.queryByText("Do I need to build the schedule myself?"),
+		).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "View more" }));
+
+		expect(
+			screen.getByText("Can I plan more than one course at once?"),
+		).toBeTruthy();
+		expect(
+			screen.getByText("Do I need to build the schedule myself?"),
+		).toBeTruthy();
 
 		fireEvent.click(
 			screen.getByRole("heading", { name: "What is a study block?" }),

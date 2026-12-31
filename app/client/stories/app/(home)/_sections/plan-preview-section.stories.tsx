@@ -16,7 +16,7 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		await expect(
 			canvas.getByRole("heading", {
-				name: "Everything in one calm, clear view.",
+				name: /Everything in one calm, clear view/,
 			}),
 		).toBeVisible();
 		await expect(canvas.getByText("Sample preview")).toBeVisible();

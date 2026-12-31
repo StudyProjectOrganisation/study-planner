@@ -1,4 +1,7 @@
-import { Coffee, Sparkles } from "lucide-react";
+"use client";
+
+import { motion } from "framer-motion";
+import { Coffee } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const weekDays = [
@@ -16,7 +19,7 @@ type Session =
 			title: string;
 			course: string;
 			minutes: number;
-			courseColor: string;
+			bar: string;
 	  }
 	| { kind: "break"; time: string; label: string };
 
@@ -27,7 +30,7 @@ const sessions: Session[] = [
 		title: "Eigenvalues & eigenvectors",
 		course: "Linear Algebra",
 		minutes: 45,
-		courseColor: "bg-primary",
+		bar: "bg-primary",
 	},
 	{ kind: "break", time: "09:45", label: "15 min break" },
 	{
@@ -36,7 +39,7 @@ const sessions: Session[] = [
 		title: "Matrix diagonalization",
 		course: "Linear Algebra",
 		minutes: 45,
-		courseColor: "bg-primary",
+		bar: "bg-highlight-orange",
 	},
 	{
 		kind: "study",
@@ -44,149 +47,167 @@ const sessions: Session[] = [
 		title: "Gradient descent",
 		course: "Machine Learning",
 		minutes: 45,
-		courseColor: "bg-accent-blue",
+		bar: "bg-highlight-teal",
 	},
 ];
 
-const summaryChips = [
-	"18 topics extracted",
-	"6h 45m estimated",
-	"Up to 90-min blocks",
+const chips = [
+	"Topic extraction",
+	"Time estimates",
+	"Focus blocks",
+	"Week view",
 ];
 
+const listVariants = {
+	hidden: {},
+	visible: { transition: { staggerChildren: 0.12, delayChildren: 0.25 } },
+};
+const itemVariants = {
+	hidden: { opacity: 0, x: -14 },
+	visible: {
+		opacity: 1,
+		x: 0,
+		transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const },
+	},
+};
+
+/**
+ * Hero visual: deep-blue panel (the video's photo card) holding the sample
+ * plan, with frosted feature chips along the bottom edge.
+ */
 export function HeroPlanPreview() {
 	return (
-		<figure
-			data-sample="true"
-			className="relative mx-auto w-full min-w-0 max-w-[500px]"
-		>
-			<div
-				aria-hidden="true"
-				className="absolute -right-5 -top-5 -z-10 size-40 rounded-lg bg-[radial-gradient(#C6CBDE_1px,transparent_1px)] [background-size:12px_12px] opacity-70"
-			/>
-			<div
-				aria-hidden="true"
-				className="absolute -bottom-6 -left-8 -z-10 size-32 rounded-full border border-outline"
-			/>
-
-			<div className="rounded-lg border border-outline bg-background">
-				<div className="flex items-center justify-between gap-4 border-b border-outline px-5 py-4 sm:px-6">
+		<figure className="flex h-full w-full min-w-0 max-w-[540px] flex-col justify-self-center lg:justify-self-end">
+			<motion.div
+				className="flex-1 overflow-hidden rounded-[28px] bg-[linear-gradient(155deg,var(--inverse-surface)_0%,var(--inverse-surface-hover)_52%,var(--primary)_100%)] p-5 shadow-[0_24px_50px_rgba(11,13,26,0.22)] sm:p-6"
+				initial={{ opacity: 0, y: 32, rotate: 1.5 }}
+				animate={{ opacity: 1, y: 0, rotate: 0 }}
+				transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+			>
+				<div className="flex items-center justify-between gap-4">
 					<div>
-						<p className="type-caption uppercase tracking-[0.08em] text-on-surface-muted">
+						<p className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/60">
 							This week
 						</p>
-						<p className="mt-0.5 type-headline-md text-on-surface">
+						<p className="mt-0.5 text-lg font-semibold text-white">
 							Your study plan
 						</p>
 					</div>
-					<span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-2.5 py-1 type-caption text-primary">
+					<span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white">
 						<span
 							aria-hidden="true"
-							className="size-1.5 rounded-full bg-primary"
+							className="size-1.5 animate-pulse rounded-full bg-highlight-teal"
 						/>
 						On track
 					</span>
 				</div>
 
-				<div className="grid grid-cols-5 gap-1 border-b border-outline px-4 py-4 sm:px-5">
+				<motion.div
+					className="mt-5 grid grid-cols-5 gap-1.5"
+					initial="hidden"
+					animate="visible"
+					variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
+				>
 					{weekDays.map((day) => (
-						<div
+						<motion.div
 							key={day.day}
+							variants={itemVariants}
 							className={cn(
-								"rounded-md px-1 py-2 text-center",
+								"rounded-xl px-1 py-2 text-center",
 								day.active
-									? "bg-primary text-on-primary"
-									: "text-on-surface-muted",
+									? "bg-white text-on-surface"
+									: "bg-white/10 text-white/70",
 							)}
 						>
-							<p className="type-caption">{day.day}</p>
-							<p className="mt-0.5 text-base font-semibold leading-none">
-								{day.date}
-							</p>
-						</div>
+							<p className="text-[11px]">{day.day}</p>
+							<p className="text-base font-semibold leading-none">{day.date}</p>
+						</motion.div>
 					))}
-				</div>
+				</motion.div>
 
-				<div className="px-5 py-4 sm:px-6">
+				<div className="mt-5 rounded-[20px] bg-white p-4">
 					<div className="flex items-center justify-between gap-4">
 						<p className="text-sm font-semibold text-on-surface">
 							Tuesday, May 12
 						</p>
-						<p className="type-caption text-on-surface-muted">2h 15m planned</p>
+						<p className="text-xs text-on-surface-muted">2h 15m planned</p>
 					</div>
-					<ol className="mt-4 space-y-2.5">
+					<motion.ol
+						className="mt-3 space-y-2"
+						initial="hidden"
+						animate="visible"
+						variants={listVariants}
+					>
 						{sessions.map((session) =>
 							session.kind === "break" ? (
-								<li
+								<motion.li
 									key={`${session.time}-break`}
-									className="flex items-center gap-2.5 px-1 py-0.5 type-caption text-on-surface-muted"
+									variants={itemVariants}
+									className="flex items-center gap-2.5 px-1 py-0.5 text-xs text-on-surface-muted"
 								>
-									<span className="w-11 shrink-0">{session.time}</span>
+									<span className="w-10 shrink-0">{session.time}</span>
 									<Coffee aria-hidden="true" className="size-3.5" />
 									<span>{session.label}</span>
 									<span aria-hidden="true" className="h-px flex-1 bg-outline" />
-								</li>
+								</motion.li>
 							) : (
-								<li
+								<motion.li
 									key={`${session.time}-${session.title}`}
-									className="flex items-center gap-3 rounded-md border border-outline bg-background p-3"
+									variants={itemVariants}
+									whileHover={{ x: 4 }}
+									className="flex items-center gap-3 rounded-xl border border-outline p-3"
 								>
-									<span className="w-11 shrink-0 type-caption text-on-surface-muted">
+									<span className="w-10 shrink-0 text-xs text-on-surface-muted">
 										{session.time}
 									</span>
 									<span
 										aria-hidden="true"
-										className={cn(
-											"h-9 w-1 shrink-0 rounded-full",
-											session.courseColor,
-										)}
+										className={cn("h-9 w-1 shrink-0 rounded-full", session.bar)}
 									/>
 									<div className="min-w-0 flex-1">
 										<p className="truncate text-sm font-semibold text-on-surface">
 											{session.title}
 										</p>
-										<p className="type-caption text-on-surface-muted">
+										<p className="text-xs text-on-surface-muted">
 											{session.course}
 										</p>
 									</div>
-									<span className="shrink-0 rounded-sm bg-surface-container-low px-2 py-1 type-caption text-on-surface-muted">
+									<span className="shrink-0 rounded-full bg-surface-container-low px-2 py-1 text-[11px] text-on-surface-muted">
 										{session.minutes} min
 									</span>
-								</li>
+								</motion.li>
 							),
 						)}
-					</ol>
+					</motion.ol>
 				</div>
 
-				<div className="flex items-center justify-between gap-4 border-t border-outline bg-surface-container-low px-5 py-4 sm:px-6">
-					<div>
-						<p className="type-caption text-on-surface-muted">
-							Weekly progress
-						</p>
-						<p className="text-sm font-semibold text-on-surface">
-							3 of 8 blocks complete
-						</p>
-					</div>
-					<div className="flex items-center gap-2">
-						<Sparkles aria-hidden="true" className="size-4 text-primary" />
-						<div className="h-1.5 w-24 overflow-hidden rounded-full bg-outline">
-							<div className="h-full w-[38%] rounded-full bg-primary" />
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<ul className="mt-4 flex flex-wrap gap-2">
-				{summaryChips.map((chip) => (
-					<li
-						key={chip}
-						className="rounded-md border border-outline bg-background px-3 py-1.5 type-caption text-on-surface-muted"
-					>
-						{chip}
-					</li>
-				))}
-			</ul>
-			<figcaption className="mt-3 type-caption text-on-surface-muted">
+				<motion.ul
+					className="mt-5 flex gap-2 overflow-x-auto pb-1"
+					aria-label="Plan features"
+					initial="hidden"
+					animate="visible"
+					variants={{
+						visible: {
+							transition: { staggerChildren: 0.07, delayChildren: 0.55 },
+						},
+					}}
+				>
+					{chips.map((chip) => (
+						<motion.li
+							key={chip}
+							variants={{
+								hidden: { opacity: 0, y: 10 },
+								visible: { opacity: 1, y: 0 },
+							}}
+							whileHover={{ y: -2 }}
+							className="shrink-0 rounded-full bg-black/35 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-sm"
+						>
+							{chip}
+						</motion.li>
+					))}
+				</motion.ul>
+			</motion.div>
+			<figcaption className="mt-3 text-xs text-on-surface-muted">
 				Sample plan — illustrative data, not a live account.
 			</figcaption>
 		</figure>

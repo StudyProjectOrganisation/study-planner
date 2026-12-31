@@ -15,15 +15,13 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("heading", { level: 1 })).toBeVisible();
+		await expect(canvas.getByText("study plan")).toBeVisible();
+		await expect(canvas.getByText("Your toolkit")).toBeVisible();
 		await expect(
-			canvas.getByRole("heading", {
-				name: "A planner that thinks like a study session.",
-			}),
+			canvas.getByRole("heading", { name: /Who we have helped/ }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("heading", {
-				name: "Stop wondering what to study next.",
-			}),
+			canvas.getByRole("heading", { name: /Frequently asked questions/ }),
 		).toBeVisible();
 	},
 };

@@ -6,6 +6,13 @@ const meta = {
 	title: "Components/Layout/Footer",
 	component: Footer,
 	parameters: { layout: "fullscreen" },
+	decorators: [
+		(Story) => (
+			<div className="bg-background pt-16">
+				<Story />
+			</div>
+		),
+	],
 } satisfies Meta<typeof Footer>;
 
 export default meta;
@@ -17,6 +24,7 @@ export const Default: Story = {
 		await expect(
 			canvas.getByText("© 2026 Study Planner. All rights reserved."),
 		).toBeVisible();
+		await expect(canvas.getByText("Privacy Policy")).toBeVisible();
 		await expect(
 			canvas.getByRole("link", { name: /GitHub repository/ }),
 		).toBeVisible();

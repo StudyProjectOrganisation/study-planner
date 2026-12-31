@@ -10,9 +10,7 @@ describe("HeroSection", () => {
 			"study plan",
 		);
 		expect(
-			screen
-				.getByRole("link", { name: /Plan my semester/ })
-				.getAttribute("href"),
+			screen.getByRole("link", { name: /Get started/ }).getAttribute("href"),
 		).toBe("/sign-up");
 		expect(
 			screen

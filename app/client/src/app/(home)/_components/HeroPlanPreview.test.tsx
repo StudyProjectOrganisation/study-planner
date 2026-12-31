@@ -11,7 +11,14 @@ describe("HeroPlanPreview", () => {
 		expect(screen.getByText("Eigenvalues & eigenvectors")).toBeTruthy();
 		expect(screen.getByText("15 min break")).toBeTruthy();
 		expect(screen.getByText("Gradient descent")).toBeTruthy();
-		expect(screen.getByText("18 topics extracted")).toBeTruthy();
+		for (const chip of [
+			"Topic extraction",
+			"Time estimates",
+			"Focus blocks",
+			"Week view",
+		]) {
+			expect(screen.getByText(chip)).toBeTruthy();
+		}
 		expect(
 			screen.getByText("Sample plan — illustrative data, not a live account."),
 		).toBeTruthy();

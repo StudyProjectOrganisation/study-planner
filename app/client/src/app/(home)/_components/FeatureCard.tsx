@@ -1,77 +1,73 @@
+"use client";
+
+import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type FeatureBaseProps = {
+type FeatureCardProps = {
 	icon: LucideIcon;
 	title: string;
 	description: string;
-};
-
-type FeatureCardProps = FeatureBaseProps & {
-	variant?: "featured" | "compact";
+	variant?: "tile" | "wide";
 	className?: string;
 };
 
+const reveal = {
+	initial: { opacity: 0, y: 18 },
+	whileInView: { opacity: 1, y: 0 },
+	viewport: { once: true, margin: "-40px" },
+	transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const },
+};
+
+/**
+ * Toolkit card. `tile` is a blue-gradient app tile (+ Title) inside the mock
+ * windows; `wide` is the feature card under the toolkit header.
+ */
 export function FeatureCard({
 	icon: Icon,
 	title,
 	description,
-	variant = "compact",
+	variant = "wide",
 	className,
 }: FeatureCardProps) {
-	if (variant === "featured") {
+	if (variant === "tile") {
 		return (
-			<article
+			<motion.article
 				className={cn(
-					"group flex h-full flex-col justify-between rounded-lg border border-outline bg-surface-container-low p-7 transition-colors duration-150 ease-out hover:border-outline-variant sm:p-8",
+					"flex flex-col items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--primary),var(--accent-purple))] px-3 py-6 text-center text-white shadow-[0_6px_16px_rgba(43,157,244,0.30)]",
 					className,
 				)}
+				whileHover={{ y: -3 }}
+				{...reveal}
 			>
-				<div className="flex size-12 items-center justify-center rounded-md border border-outline bg-background text-primary transition-colors duration-150 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
-					<Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
-				</div>
-				<div className="mt-10 max-w-[420px]">
-					<h3 className="type-headline-lg text-on-surface">{title}</h3>
-					<p className="mt-3 type-body-md text-on-surface-muted">
-						{description}
-					</p>
-				</div>
-			</article>
+				<span className="flex size-10 items-center justify-center rounded-full bg-white/20">
+					<Icon aria-hidden="true" className="size-5" strokeWidth={2} />
+				</span>
+				<h3 className="flex items-center gap-1 text-sm font-medium">
+					<span aria-hidden="true">+</span> {title}
+				</h3>
+				<p className="sr-only">{description}</p>
+			</motion.article>
 		);
 	}
 
 	return (
-		<article
+		<motion.article
 			className={cn(
-				"group flex h-full items-start gap-4 rounded-lg border border-outline bg-background p-6 transition-colors duration-150 ease-out hover:border-outline-variant hover:bg-surface-container-low",
+				"flex items-center justify-between gap-5 rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(11,13,26,0.07)]",
 				className,
 			)}
+			{...reveal}
 		>
-			<div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-outline bg-surface-container-low text-primary transition-colors duration-150 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
-				<Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-			</div>
 			<div className="min-w-0">
-				<h3 className="type-headline-md text-on-surface">{title}</h3>
-				<p className="mt-2 type-body-sm text-on-surface-muted">{description}</p>
+				<h3 className="text-base font-semibold text-on-surface">{title}</h3>
+				<p className="mt-1.5 max-w-[440px] text-sm leading-relaxed text-on-surface-muted">
+					{description}
+				</p>
 			</div>
-		</article>
-	);
-}
-
-export function FeatureRow({
-	icon: Icon,
-	title,
-	description,
-}: FeatureBaseProps) {
-	return (
-		<li className="grid gap-3 p-6 transition-colors duration-150 ease-out hover:bg-surface-container-low sm:grid-cols-[auto_minmax(0,0.9fr)_minmax(0,1.6fr)] sm:items-start sm:gap-6 sm:p-7">
-			<div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-outline bg-surface-container-low text-primary">
-				<Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-			</div>
-			<h3 className="self-center type-headline-md text-on-surface">{title}</h3>
-			<p className="self-center type-body-sm text-on-surface-muted">
-				{description}
-			</p>
-		</li>
+			<span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+				<Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+			</span>
+		</motion.article>
 	);
 }

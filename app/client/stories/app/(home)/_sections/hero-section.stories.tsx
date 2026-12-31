@@ -16,10 +16,12 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("heading", { level: 1 })).toBeVisible();
 		await expect(
-			canvas.getByRole("link", { name: /Plan my semester/ }),
+			canvas.getByRole("link", { name: /Get started/ }),
 		).toBeVisible();
 		await expect(
-			canvas.getByText("Built from your own course PDFs"),
+			canvas.getByRole("link", { name: "See how it works" }),
 		).toBeVisible();
+		await expect(canvas.getByText("study plan")).toBeVisible();
+		await expect(canvas.getByText("Your study plan")).toBeVisible();
 	},
 };

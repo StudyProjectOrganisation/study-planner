@@ -1,11 +1,15 @@
+import { MotionConfig } from "framer-motion";
 import type { Metadata } from "next";
-import { CtaSection } from "./_sections/CtaSection";
 import { FaqSection } from "./_sections/FaqSection";
 import { FeaturesSection } from "./_sections/FeaturesSection";
 import { HeroSection } from "./_sections/HeroSection";
 import { HowItWorksSection } from "./_sections/HowItWorksSection";
+import { LearnersSection } from "./_sections/LearnersSection";
+import { ManifestoSection } from "./_sections/ManifestoSection";
 import { PlanPreviewSection } from "./_sections/PlanPreviewSection";
-import { StatsSection } from "./_sections/StatsSection";
+import { ProofSection } from "./_sections/ProofSection";
+import { TestimonialsSection } from "./_sections/TestimonialsSection";
+import { TickerSection } from "./_sections/TickerSection";
 
 export const metadata: Metadata = {
 	title: "Study Planner — Turn any syllabus into a study plan",
@@ -15,14 +19,17 @@ export const metadata: Metadata = {
 
 export default function Page() {
 	return (
-		<>
+		<MotionConfig reducedMotion="user">
 			<HeroSection />
-			<StatsSection />
+			<TickerSection />
+			<ManifestoSection />
+			<ProofSection />
 			<FeaturesSection />
 			<HowItWorksSection />
 			<PlanPreviewSection />
+			<LearnersSection />
+			<TestimonialsSection />
 			<FaqSection />
-			<CtaSection />
-		</>
+		</MotionConfig>
 	);
 }

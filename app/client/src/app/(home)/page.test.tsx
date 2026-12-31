@@ -9,29 +9,26 @@ describe("Home page", () => {
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
 			"study plan",
 		);
-		expect(screen.getByText("90 min")).toBeTruthy();
+		expect(screen.getByText("Any course PDF")).toBeTruthy();
+		expect(screen.getByText("identify")).toBeTruthy();
+		expect(
+			screen.getByRole("heading", { name: "Every course, in one calm plan" }),
+		).toBeTruthy();
+		expect(screen.getByRole("heading", { name: "Your toolkit" })).toBeTruthy();
+		expect(screen.getByText(/Three steps from syllabus/)).toBeTruthy();
 		expect(
 			screen.getByRole("heading", {
-				name: "A planner that thinks like a study session.",
+				name: /Everything in one calm, clear view/,
 			}),
 		).toBeTruthy();
 		expect(
-			screen.getByRole("heading", {
-				name: "Three steps from syllabus to study session.",
-			}),
+			screen.getByRole("heading", { name: /Who we have helped/ }),
 		).toBeTruthy();
 		expect(
-			screen.getByRole("heading", {
-				name: "Everything in one calm, clear view.",
-			}),
+			screen.getByRole("heading", { name: /What people are saying/ }),
 		).toBeTruthy();
 		expect(
-			screen.getByRole("heading", { name: "Questions, answered." }),
-		).toBeTruthy();
-		expect(
-			screen.getByRole("heading", {
-				name: "Stop wondering what to study next.",
-			}),
+			screen.getByRole("heading", { name: /Frequently asked questions/ }),
 		).toBeTruthy();
 	});
 });

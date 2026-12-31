@@ -1,4 +1,11 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { useState } from "react";
 import { FaqItem } from "../_components/FaqItem";
+import { Highlight } from "../_components/Highlight";
+import { Reveal } from "../_components/Reveal";
+import { SectionBadge } from "../_components/SectionBadge";
 
 const faqs = [
 	{
@@ -28,29 +35,43 @@ const faqs = [
 	},
 ];
 
+const visibleCount = 3;
+
 export function FaqSection() {
+	const [expanded, setExpanded] = useState(false);
+	const shown = expanded ? faqs : faqs.slice(0, visibleCount);
+
 	return (
 		<section
 			id="faq"
-			className="scroll-mt-24 border-t border-outline py-16 sm:py-20 lg:py-24"
+			className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
 		>
-			<div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16 lg:px-12">
-				<div>
-					<p className="type-label-sm font-medium text-primary">FAQ</p>
-					<h2 className="mt-4 type-headline-lg text-balance text-on-surface">
-						Questions, answered.
+			<div className="mx-auto max-w-[820px] text-center">
+				<Reveal>
+					<SectionBadge>FAQs</SectionBadge>
+					<h2 className="mt-5 font-heading text-[clamp(1.9rem,3.8vw,2.9rem)] font-semibold tracking-[-0.01em] text-on-surface">
+						Frequently asked{" "}
+						<Highlight tone="orange" delay={0.15}>
+							questions
+						</Highlight>
 					</h2>
-					<p className="mt-4 max-w-[360px] type-body-lg text-on-surface-muted">
-						Everything you might want to know before you upload your first
-						syllabus.
-					</p>
-				</div>
+				</Reveal>
 
-				<div className="border-t border-outline">
-					{faqs.map((faq) => (
+				<div className="mt-10 space-y-3 text-left">
+					{shown.map((faq) => (
 						<FaqItem key={faq.question} {...faq} />
 					))}
 				</div>
+
+				<motion.button
+					type="button"
+					whileTap={{ scale: 0.96 }}
+					aria-expanded={expanded}
+					onClick={() => setExpanded((v) => !v)}
+					className="mt-8 inline-flex h-11 items-center rounded-full bg-inverse-surface px-7 text-sm font-medium text-white transition-colors hover:bg-inverse-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+				>
+					{expanded ? "View less" : "View more"}
+				</motion.button>
 			</div>
 		</section>
 	);

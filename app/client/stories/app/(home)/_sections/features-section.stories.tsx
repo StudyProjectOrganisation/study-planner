@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { FeaturesSection } from "../../../../src/app/(home)/_sections/FeaturesSection";
 
 const meta = {
@@ -15,15 +15,13 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("heading", {
-				name: "A planner that thinks like a study session.",
-			}),
+			canvas.getByRole("heading", { name: "Your toolkit" }),
 		).toBeVisible();
+		await expect(canvas.getByText(/Drop in syllabi/)).toBeVisible();
+
+		await userEvent.click(canvas.getByRole("button", { name: "Week plan" }));
 		await expect(
-			canvas.getByRole("heading", { name: "Reads your course PDFs" }),
-		).toBeVisible();
-		await expect(
-			canvas.getByRole("heading", { name: "Fits your week" }),
+			canvas.getByText(/Topics are packed into blocks of up to 90 minutes/),
 		).toBeVisible();
 	},
 };

@@ -16,15 +16,16 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 
 		await expect(
-			canvas.getByRole("heading", { name: "Questions, answered." }),
+			canvas.getByRole("heading", { name: /Frequently asked questions/ }),
 		).toBeVisible();
+		await expect(canvas.getByText("What can I upload?")).toBeVisible();
+
+		await userEvent.click(canvas.getByRole("button", { name: "View more" }));
 		await expect(
-			canvas.getByRole("heading", { name: "What can I upload?" }),
+			canvas.getByText("Do I need to build the schedule myself?"),
 		).toBeVisible();
 
-		await userEvent.click(
-			canvas.getByRole("heading", { name: "What can I upload?" }),
-		);
+		await userEvent.click(canvas.getByText("What can I upload?"));
 		await expect(canvas.getByText(/Course PDFs: syllabi/)).toBeVisible();
 	},
 };

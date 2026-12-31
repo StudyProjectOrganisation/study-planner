@@ -16,7 +16,7 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		await expect(
 			canvas.getByRole("heading", {
-				name: "Three steps from syllabus to study session.",
+				name: /Three steps from syllabus to study session/,
 			}),
 		).toBeVisible();
 		await expect(

@@ -51,7 +51,7 @@ export function MobileMenu({
 				aria-controls="mobile-nav"
 				aria-label="Menu"
 				onClick={() => setOpen(!open)}
-				className={`flex size-10 items-center justify-center rounded-md border border-outline text-on-surface transition-colors duration-150 hover:bg-surface-container-low ${focusRing}`}
+				className={`flex size-10 items-center justify-center rounded-full bg-surface-container-low text-on-surface transition-colors duration-150 hover:bg-surface-container-low ${focusRing}`}
 			>
 				<Menu aria-hidden="true" className="size-5" />
 			</button>
@@ -59,7 +59,7 @@ export function MobileMenu({
 				id="mobile-nav"
 				aria-label="Mobile"
 				hidden={!open}
-				className="absolute right-0 top-12 z-50 w-56 rounded-lg border border-outline bg-background p-2 shadow-lg"
+				className="absolute right-0 top-12 z-50 w-56 rounded-[20px] border border-outline bg-white p-2 shadow-[0_16px_40px_rgba(11,13,26,0.16)]"
 			>
 				<ul>
 					{items.map((item) => (

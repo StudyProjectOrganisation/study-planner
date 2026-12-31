@@ -1,4 +1,9 @@
+"use client";
+
 import { CalendarCheck, Check, Clock3, Upload } from "lucide-react";
+import { Highlight } from "../_components/Highlight";
+import { Reveal } from "../_components/Reveal";
+import { SectionBadge } from "../_components/SectionBadge";
 import { StepItem } from "../_components/StepItem";
 
 const steps = [
@@ -32,50 +37,46 @@ export function HowItWorksSection() {
 	return (
 		<section
 			id="how-it-works"
-			className="scroll-mt-24 border-y border-outline bg-surface-container-low"
+			className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
 		>
-			<div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:px-12 lg:py-28">
-				<div className="lg:sticky lg:top-28 lg:self-start">
-					<p className="type-caption font-medium uppercase tracking-[0.08em] text-primary">
-						How it works
-					</p>
-					<h2 className="mt-4 type-headline-lg text-balance text-on-surface">
-						Three steps from syllabus to study session.
-					</h2>
-					<p className="mt-4 max-w-[420px] type-body-lg text-on-surface-muted">
-						No manual outlining, no spreadsheet gymnastics. Study Planner turns
-						the material you already have into a plan you can start today.
-					</p>
-
-					<div className="mt-8 hidden max-w-[380px] rounded-lg border border-outline bg-background p-5 lg:block">
-						<p className="type-caption uppercase tracking-[0.08em] text-on-surface-muted">
+			<div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+				<div className="lg:sticky lg:top-32 lg:self-start">
+					<Reveal>
+						<SectionBadge>How it works</SectionBadge>
+						<h2 className="mt-5 font-heading text-[clamp(1.8rem,3.4vw,2.6rem)] font-semibold leading-[1.15] tracking-[-0.01em] text-on-surface">
+							Three steps from syllabus to{" "}
+							<Highlight tone="yellow" delay={0.15}>
+								study session.
+							</Highlight>
+						</h2>
+						<p className="mt-4 max-w-[420px] text-base leading-relaxed text-on-surface-muted">
+							No manual outlining, no spreadsheet gymnastics. Study Planner
+							turns the material you already have into a plan you can start
+							today.
+						</p>
+					</Reveal>
+					<div className="mt-8 hidden max-w-[380px] rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(11,13,26,0.07)] lg:block">
+						<p className="text-xs font-medium uppercase tracking-[0.08em] text-on-surface-muted">
 							Built into every plan
 						</p>
 						<ul className="mt-4 space-y-3">
-							<li className="flex items-center gap-2.5 type-body-sm text-on-surface">
-								<Check
-									aria-hidden="true"
-									className="size-4 shrink-0 text-primary"
-									strokeWidth={2}
-								/>
-								Automatic topic extraction
-							</li>
-							<li className="flex items-center gap-2.5 type-body-sm text-on-surface">
-								<Check
-									aria-hidden="true"
-									className="size-4 shrink-0 text-primary"
-									strokeWidth={2}
-								/>
-								Time estimates per topic
-							</li>
-							<li className="flex items-center gap-2.5 type-body-sm text-on-surface">
-								<Check
-									aria-hidden="true"
-									className="size-4 shrink-0 text-primary"
-									strokeWidth={2}
-								/>
-								Balanced blocks with breaks
-							</li>
+							{[
+								"Automatic topic extraction",
+								"Time estimates per topic",
+								"Balanced blocks with breaks",
+							].map((item) => (
+								<li
+									key={item}
+									className="flex items-center gap-2.5 text-sm text-on-surface"
+								>
+									<Check
+										aria-hidden="true"
+										className="size-4 shrink-0 text-primary"
+										strokeWidth={2.5}
+									/>
+									{item}
+								</li>
+							))}
 						</ul>
 					</div>
 				</div>

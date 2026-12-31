@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
 	render: () => (
-		<div className="w-[520px]">
+		<div className="w-[540px] bg-background p-4">
 			<HeroPlanPreview />
 		</div>
 	),
@@ -20,6 +20,7 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Your study plan")).toBeVisible();
 		await expect(canvas.getByText("Eigenvalues & eigenvectors")).toBeVisible();
+		await expect(canvas.getByText("Topic extraction")).toBeVisible();
 		await expect(
 			canvas.getByText("Sample plan — illustrative data, not a live account."),
 		).toBeVisible();
