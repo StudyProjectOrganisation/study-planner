@@ -20,23 +20,18 @@ enum TaskStatus {
   DONE
 }
 
-enum Role {
-  USER
-  ADMIN
-}
-
 model User {
   id            String    @id @default(uuid())
   name          String
   email         String
   emailVerified Boolean   @default(false)
-  role          Role      @default(USER)
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
   subjects      Subject[]
+  uploads       Upload[]
 
   @@unique([email])
   @@map("user")
@@ -138,4 +133,19 @@ model StudySession {
 
   @@index([taskId])
   @@map("study_sessions")
+}
+
+model Upload {
+  id           String   @id @default(uuid())
+  userId       String
+  originalName String
+  fileName     String   @unique
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("uploads")
 }

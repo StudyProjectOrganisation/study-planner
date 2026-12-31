@@ -3,7 +3,8 @@
 	"type": "module",
 	"private": true,
 	"exports": {
-		"./library/*": "./library/*.ts"
+		"./library/*": "./library/*.ts",
+		"./schema/*": "./src/schema/*.ts"
 	},
 	"devDependencies": {
 		"@types/bun": "latest"
