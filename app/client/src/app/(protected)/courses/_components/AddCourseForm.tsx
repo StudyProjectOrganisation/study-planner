@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePersistentForm } from "@/hooks/use-persistent-form";
 import { useCreateCourse } from "../_hooks/courses/hook-client";
 
 // Chart palette from globals.css (--chart-1…5) plus the ink used for
@@ -19,9 +20,17 @@ const COLOR_OPTIONS = [
 	{ value: "#0b0d1a", label: "Ink" },
 ] as const;
 
+type CourseDraft = {
+	name: string;
+	color: string;
+};
+
 export function AddCourseForm() {
-	const [name, setName] = useState("");
-	const [color, setColor] = useState<string>(COLOR_OPTIONS[0].value);
+	const [draft, setDraft] = usePersistentForm<CourseDraft>("add-course-draft", {
+		name: "",
+		color: COLOR_OPTIONS[0].value,
+	});
+	const { name, color } = draft;
 	const [nameError, setNameError] = useState<string | null>(null);
 	const [justAdded, setJustAdded] = useState<string | null>(null);
 	const { mutate, isPending, isError } = useCreateCourse();
@@ -49,7 +58,8 @@ export function AddCourseForm() {
 		setNameError(null);
 		mutate(parsed.data, {
 			onSuccess: (course) => {
-				setName("");
+				// Keep the colour draft; only clear what was submitted.
+				setDraft((current) => ({ ...current, name: "" }));
 				setJustAdded(course.name);
 			},
 		});
@@ -77,7 +87,10 @@ export function AddCourseForm() {
 						type="text"
 						value={name}
 						onChange={(event) => {
-							setName(event.target.value);
+							setDraft((current) => ({
+								...current,
+								name: event.target.value,
+							}));
 							if (nameError) setNameError(null);
 						}}
 						placeholder="e.g. Linear Algebra"
@@ -115,7 +128,12 @@ export function AddCourseForm() {
 									name="course-color"
 									value={option.value}
 									checked={color === option.value}
-									onChange={() => setColor(option.value)}
+									onChange={() =>
+										setDraft((current) => ({
+											...current,
+											color: option.value,
+										}))
+									}
 									aria-label={option.label}
 									className="peer sr-only"
 								/>
