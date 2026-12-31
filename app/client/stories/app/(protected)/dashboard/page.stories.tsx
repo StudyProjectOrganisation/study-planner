@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { DashboardWeekResponse } from "@study-planner/shared/schema/dashboard";
-import { expect, within } from "storybook/test";
-import { vi } from "vitest";
+import type { AxiosAdapter } from "axios";
+import { expect, waitFor, within } from "storybook/test";
 import { DashboardSection } from "../../../../src/app/(protected)/dashboard/_sections/DashboardSection";
 import { QueryProvider } from "../../../../src/lib/query-provider";
+import { api } from "../../../../src/library/axios";
 
 const weekData: DashboardWeekResponse = {
 	weekStart: "2026-02-02",
@@ -127,19 +128,31 @@ const weekData: DashboardWeekResponse = {
 };
 
 // The route's default-exported page is an async Server Component (it calls
-// requireSession()), so the story renders its client section directly and
-// mocks the TanStack hook module instead of calling the real API.
-vi.mock(
-	"../../../../src/app/(protected)/dashboard/_hooks/dashboard/hook-client",
-	() => ({
-		useDashboardWeek: () => ({
+// requireSession()), so the story renders its client section directly. This
+// story previously mocked the hook module with `vi` from vitest, but importing
+// vitest in the browser bundle breaks storybook/test's expect ("Cannot read
+// properties of undefined (reading 'customEqualityTesters')"), so HTTP is
+// stubbed at the shared Axios adapter instead: the hook runs for real, but no
+// request ever leaves the browser.
+// Installed by the meta decorator on every render: assigning the shared
+// Axios adapter at module scope lets whichever story module loads last
+// win for every story, so another page's adapter would reject this
+// story's requests.
+const storyAdapter: AxiosAdapter = async (config) => {
+	const url = config.url ?? "";
+	if (url.endsWith("/dashboard/week")) {
+		return {
 			data: weekData,
-			isPending: false,
-			isError: false,
-			refetch: vi.fn(),
-		}),
-	}),
-);
+			status: 200,
+			statusText: "OK",
+			headers: {},
+			config,
+		};
+	}
+	throw new Error(
+		`Unhandled API request in Dashboard story: ${config.method} ${url}`,
+	);
+};
 
 const meta = {
 	title: "Pages/Dashboard",
@@ -151,11 +164,14 @@ const meta = {
 		},
 	},
 	decorators: [
-		(Story) => (
-			<QueryProvider>
-				<Story />
-			</QueryProvider>
-		),
+		(Story) => {
+			api.defaults.adapter = storyAdapter;
+			return (
+				<QueryProvider>
+					<Story />
+				</QueryProvider>
+			);
+		},
 	],
 } satisfies Meta<typeof DashboardSection>;
 
@@ -166,9 +182,11 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 
-		await expect(
-			canvas.getByRole("heading", { name: "Your week, balanced" }),
-		).toBeVisible();
+		await waitFor(() => {
+			expect(
+				canvas.getByRole("heading", { name: "Your week, balanced" }),
+			).toBeVisible();
+		});
 		await expect(canvas.getByText("Week 6")).toBeVisible();
 		// Once as a Monday study block and once as a topic chip.
 		await expect(canvas.getAllByText("Eigenvalues")).toHaveLength(2);
