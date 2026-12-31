@@ -1,6 +1,7 @@
 import json
+from pathlib import Path
 from ortools.sat.python import cp_model
-from clustering import cluster_topics, TOPICS
+from clustering import Run_ClusteringModel, TOPICS
 
 MAX_BLOCK_MIN = 90
 BREAK_MIN = 15
@@ -14,15 +15,15 @@ TOPIC_MIN = {
 }
 
 
-def split_long(items):
+def split_long(topics):
     out = []
-    for it in items:
-        total = TOPIC_MIN.get(it["topic"], DEFAULT_MIN)
+    for topic in topics:
+        total = TOPIC_MIN.get(topic, DEFAULT_MIN)
         parts = -(-total // MAX_BLOCK_MIN)
         each = -(-total // parts)
         for p in range(parts):
-            name = it["topic"] if parts == 1 else f"{it['topic']} (part {p + 1})"
-            out.append({"topic": name, "course": it["course"], "minutes": each})
+            name = topic if parts == 1 else f"{topic} (part {p + 1})"
+            out.append({"topic": name, "minutes": each})
     return out
 
 
@@ -54,22 +55,31 @@ def pack_into_blocks(items):
     return blocks
 
 
-if __name__ == "__main__":
+def run_scheduler(clusters):
     result = []
-    for c in cluster_topics(TOPICS):
+    for c in clusters:
         blocks = pack_into_blocks(split_long(c["topics"]))
-        print(f"\nCluster {c['cluster_id']} ({', '.join(c['courses'])})")
+        print(f"\nCluster {c['cluster_id']}")
         out_blocks = []
         for n, block in enumerate(blocks, start=1):
             total = sum(it["minutes"] for it in block)
             print(f"  Block {n} - {total} min")
             for it in block:
-                print(f"    - {it['topic']} [{it['course']}] {it['minutes']} min")
+                print(f"    - {it['topic']} ({it['minutes']} min)")
             if n < len(blocks):
                 print(f"  (break {BREAK_MIN} min)")
             out_blocks.append({"block": n, "total_minutes": total, "topics": block})
         result.append({"cluster_id": c["cluster_id"], "blocks": out_blocks})
 
-    with open("ai/blocks.json", "w", encoding="utf-8") as f:
+    Path("app/ai").mkdir(parents=True, exist_ok=True)
+    with open("app/ai/blocks.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
-    print("\nResult ai/blocks.json mein save hua.")
+    print("\nResult app/ai/blocks.json mein save hua.")
+    return result
+
+
+if __name__ == "__main__":
+    Path("app/ai").mkdir(parents=True, exist_ok=True)
+
+    clusters = json.loads(Run_ClusteringModel(TOPICS))
+    run_scheduler(clusters)

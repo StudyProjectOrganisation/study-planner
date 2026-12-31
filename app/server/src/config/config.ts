@@ -1,4 +1,14 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { registerAs } from "@nestjs/config";
+
+for (const name of [".env", ".env.example"]) {
+	const envPath = resolve(process.cwd(), "../../", name);
+	if (existsSync(envPath)) {
+		process.loadEnvFile(envPath);
+		break;
+	}
+}
 
 function readEnv(name: string, stack: string[] = []): string | undefined {
 	if (stack.includes(name)) {
@@ -16,7 +26,8 @@ function readEnv(name: string, stack: string[] = []): string | undefined {
 }
 
 function getAppConfig() {
-	const port = Number(readEnv("PORT") ?? 8000);
+	const port = Number(readEnv("SERVER_PORT") ?? 8000);
+	const maxUploadFileSizeMb = Number(readEnv("UPLOAD_MAX_FILE_SIZE_MB") ?? 25);
 
 	return {
 		// App config
@@ -25,15 +36,17 @@ function getAppConfig() {
 		debug: readEnv("DEBUG") === "true",
 		baseUrl: readEnv("BASE_URL") ?? `http://localhost:${port}`,
 
-		// Database
-		dbUrl: readEnv("DB_URL"),
-		db: {
-			port: Number(readEnv("DB_PORT") ?? 5432),
-			host: readEnv("DB_HOST") ?? "localhost",
-			name: readEnv("DB_NAME") ?? "study_planner",
-			user: readEnv("DB_USER"),
-			password: readEnv("DB_PASSWORD"),
-		},
+		// Database (SQLite)
+		dbUrl: readEnv("DB_URL") ?? "file:./prisma/dev.db",
+
+		// Uploads
+		uploadsDir: resolve(readEnv("UPLOADS_DIR") ?? "uploads"),
+		maxUploadFileSizeBytes:
+			(Number.isFinite(maxUploadFileSizeMb) && maxUploadFileSizeMb > 0
+				? maxUploadFileSizeMb
+				: 25) *
+			1024 *
+			1024,
 
 		// Google
 		googleId: readEnv("GOOGLE_ID"),

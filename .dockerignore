@@ -8,6 +8,9 @@
 **/test-results
 **/playwright-report
 **/*.tsbuildinfo
+**/*.db
+**/*.db-*
+**/*.sqlite
 **/.env*
 !**/.env.example
 .env*

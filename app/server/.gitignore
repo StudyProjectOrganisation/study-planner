@@ -22,6 +22,12 @@ lerna-debug.log*
 /coverage
 /.nyc_output
 
+# Local SQLite databases
+/prisma/*.db
+/prisma/*.db-journal
+/prisma/*.db-wal
+/prisma/*.db-shm
+
 # IDEs and editors
 /.idea
 .project

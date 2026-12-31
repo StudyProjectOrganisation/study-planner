@@ -26,6 +26,7 @@ Also read the nearest existing feature/controller and its tests. Reuse existing 
 
 ## Endpoint implementation
 
+- Build every new endpoint inside the `app/server/src/module/` folder. Each feature gets its own folder there containing its NestJS module, controller, service, and related tests; do not create new top-level folders under `app/server/src/`.
 - Follow the existing NestJS module, controller, service, and data-access organization. Controllers handle HTTP concerns; put business rules in services and data access in the existing persistence layer.
 - Check configuration through the established config module rather than reading environment variables ad hoc.
 - Reuse existing library and utility functions when applicable, and avoid adding another dependency or abstraction without a concrete need.

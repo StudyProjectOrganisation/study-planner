@@ -21,7 +21,8 @@
 		"types": ["vitest/globals", "node"],
 		"paths": {
 			"@/*": ["./src/*"],
-			"@study-planner/shared/*": ["../shared/*"]
+			"@study-planner/shared/schema/*": ["../shared/src/schema/*"],
+			"@study-planner/shared/library/*": ["../shared/library/*"]
 		}
 	}
 }
