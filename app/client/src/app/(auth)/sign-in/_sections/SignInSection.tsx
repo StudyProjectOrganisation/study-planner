@@ -51,7 +51,7 @@ export function SignInSection() {
 	const onSubmit = (values: SignInValues) => {
 		signInMutation.mutate(values, {
 			onSuccess: () => {
-				router.push("/");
+				router.push("/dashboard");
 				router.refresh();
 			},
 		});

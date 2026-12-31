@@ -76,7 +76,9 @@ describe("useGoogleSignUp", () => {
 			await result.current.mutateAsync();
 		});
 
-		expect(mockedGoogle).toHaveBeenCalledWith("http://localhost:3000/");
+		expect(mockedGoogle).toHaveBeenCalledWith(
+			"http://localhost:3000/dashboard",
+		);
 		expect(fakeLocation.href).toBe(authorizeUrl);
 	});
 });

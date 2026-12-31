@@ -157,6 +157,23 @@ describe("Sidebar", () => {
 		expect(document.cookie).toContain("sidebar_state=true");
 	});
 
+	it("exposes the sidebar state and controlled element on the trigger", () => {
+		mockViewport(1280);
+		const { container } = render(<SampleSidebar />);
+
+		const trigger = screen.getByRole("button", { name: "Toggle Sidebar" });
+		const containerId = container
+			.querySelector("[data-slot='sidebar-container']")
+			?.getAttribute("id");
+
+		expect(containerId).toBeTruthy();
+		expect(trigger.getAttribute("aria-controls")).toBe(containerId);
+		expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+		fireEvent.click(trigger);
+		expect(trigger.getAttribute("aria-expanded")).toBe("false");
+	});
+
 	it("toggles with the Ctrl+B keyboard shortcut", () => {
 		mockViewport(1280);
 		render(<SampleSidebar />);
@@ -213,6 +230,13 @@ describe("Sidebar", () => {
 		expect(screen.getByText("mobile-open:true")).toBeTruthy();
 		expect(screen.getByRole("dialog")).toBeTruthy();
 		expect(screen.getByText("Home")).toBeTruthy();
+		// The sheet keeps a visible close affordance on mobile.
+		expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
+		expect(
+			screen
+				.getByRole("button", { name: "Toggle Sidebar" })
+				.getAttribute("aria-expanded"),
+		).toBe("true");
 	});
 
 	it("throws when useSidebar is used outside a SidebarProvider", () => {

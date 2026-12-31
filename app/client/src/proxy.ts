@@ -7,7 +7,7 @@ const PUBLIC_ROUTES = new Set(["/", "/sign-in", "/sign-up"]);
 const AUTH_ROUTES = new Set(["/sign-in", "/sign-up"]);
 const SIGN_IN_ROUTE = "/sign-in";
 // Main authenticated page: sign-in/sign-up already redirect here after success.
-const AUTHENTICATED_HOME_ROUTE = "/";
+const AUTHENTICATED_HOME_ROUTE = "/dashboard";
 
 export function proxy(request: NextRequest) {
 	const { pathname } = request.nextUrl;

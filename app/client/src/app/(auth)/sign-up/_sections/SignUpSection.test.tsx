@@ -136,7 +136,7 @@ describe("SignUpSection", () => {
 				},
 				expect.anything(),
 			);
-			expect(mocks.push).toHaveBeenCalledWith("/");
+			expect(mocks.push).toHaveBeenCalledWith("/dashboard");
 			expect(mocks.refresh).toHaveBeenCalled();
 		});
 	});

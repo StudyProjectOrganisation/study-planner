@@ -12,7 +12,7 @@ export function useSignIn() {
 export function useGoogleSignIn() {
 	return useMutation({
 		mutationFn: async () => {
-			const url = await signInWithGoogle(`${window.location.origin}/`);
+			const url = await signInWithGoogle(`${window.location.origin}/dashboard`);
 			window.location.href = url;
 		},
 	});

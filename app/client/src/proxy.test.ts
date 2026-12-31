@@ -48,9 +48,9 @@ describe("proxy", () => {
 		expectPassThrough(proxy(request("/", SESSION_COOKIE)));
 	});
 
-	it("redirects authenticated users from auth pages to /", () => {
-		expectRedirectTo(proxy(request("/sign-in", SESSION_COOKIE)), "/");
-		expectRedirectTo(proxy(request("/sign-up", SESSION_COOKIE)), "/");
+	it("redirects authenticated users from auth pages to /dashboard", () => {
+		expectRedirectTo(proxy(request("/sign-in", SESSION_COOKIE)), "/dashboard");
+		expectRedirectTo(proxy(request("/sign-up", SESSION_COOKIE)), "/dashboard");
 	});
 
 	it("never gates API routes, Next.js assets or public files", () => {

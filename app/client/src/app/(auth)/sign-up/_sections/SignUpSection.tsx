@@ -61,7 +61,7 @@ export function SignUpSection() {
 			},
 			{
 				onSuccess: () => {
-					router.push("/");
+					router.push("/dashboard");
 					router.refresh();
 				},
 			},

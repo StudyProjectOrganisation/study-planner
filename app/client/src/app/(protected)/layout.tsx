@@ -1,4 +1,10 @@
 import type { ReactNode } from "react";
+import { AppSidebar } from "@/components/layout/AppSidebar";
+import {
+	SidebarInset,
+	SidebarProvider,
+	SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { requireSession } from "@/lib/require-session";
 
 // Segment layout for protected pages (everything is protected by
@@ -20,5 +26,15 @@ export default async function ProtectedLayout({
 }) {
 	await requireSession();
 
-	return <>{children}</>;
+	return (
+		<SidebarProvider>
+			<AppSidebar />
+			<SidebarInset>
+				<header className="flex h-12 items-center border-b border-outline px-3">
+					<SidebarTrigger />
+				</header>
+				{children}
+			</SidebarInset>
+		</SidebarProvider>
+	);
 }
