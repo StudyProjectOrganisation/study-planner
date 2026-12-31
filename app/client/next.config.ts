@@ -31,8 +31,8 @@ function readEnv(name: string, stack: string[] = []): string | undefined {
 const serverPort = readEnv("SERVER_PORT") ?? "8000";
 const clientPort = readEnv("CLIENT_PORT") ?? "3000";
 
-process.env.NEXT_PUBLIC_API_URL =
-	readEnv("NEXT_PUBLIC_API_URL") ?? `http://localhost:${serverPort}/api`;
+// Browser calls same origin; rewrites() below proxy /api to the API server.
+process.env.NEXT_PUBLIC_API_URL = readEnv("NEXT_PUBLIC_API_URL") ?? "/api";
 process.env.CLIENT_PORT = clientPort;
 process.env.SERVER_PORT = serverPort;
 

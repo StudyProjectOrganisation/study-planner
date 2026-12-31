@@ -8,8 +8,7 @@ export CLIENT_PORT="${CLIENT_PORT:-3000}"
 export SERVER_PORT="${SERVER_PORT:-8000}"
 export DB_URL="${DB_URL:-file:/app/data/study-planner.db}"
 export UPLOADS_DIR="${UPLOADS_DIR:-/app/uploads}"
-export DOMAIN="${DOMAIN:-localhost}"
-export BASE_URL="${BASE_URL:-http://${DOMAIN}}"
+export BASE_URL="${BASE_URL:-http://localhost:${CLIENT_PORT}}"
 export BETTER_AUTH_URL="${BETTER_AUTH_URL:-$BASE_URL}"
 
 if [ -z "${BETTER_AUTH_SECRET:-}" ]; then
