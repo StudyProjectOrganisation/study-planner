@@ -225,18 +225,19 @@ describe("Sidebar", () => {
 		expect(screen.getByText("mobile-open:false")).toBeTruthy();
 		expect(screen.queryByText("Home")).toBeNull();
 
-		fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+		// Capture the trigger before opening: the sheet is a modal dialog,
+		// so once open it inerts the background (including this button) and
+		// role queries can no longer find it.
+		const trigger = screen.getByRole("button", { name: "Toggle Sidebar" });
+
+		fireEvent.click(trigger);
 
 		expect(screen.getByText("mobile-open:true")).toBeTruthy();
 		expect(screen.getByRole("dialog")).toBeTruthy();
 		expect(screen.getByText("Home")).toBeTruthy();
 		// The sheet keeps a visible close affordance on mobile.
 		expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
-		expect(
-			screen
-				.getByRole("button", { name: "Toggle Sidebar" })
-				.getAttribute("aria-expanded"),
-		).toBe("true");
+		expect(trigger.getAttribute("aria-expanded")).toBe("true");
 	});
 
 	it("throws when useSidebar is used outside a SidebarProvider", () => {
