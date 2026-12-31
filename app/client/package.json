@@ -3,9 +3,9 @@
 	"version": "0.1.0",
 	"private": true,
 	"scripts": {
-		"dev": "next dev",
+		"dev": "bun scripts/next.ts dev",
 		"build": "next build",
-		"start": "next start",
+		"start": "bun scripts/next.ts start",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
 		"test": "vitest run --passWithNoTests"

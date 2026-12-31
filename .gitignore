@@ -21,6 +21,15 @@ storybook-static
 coverage
 .nyc_output
 
+# local uploads
+/app/server/uploads/
+
+# local sqlite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
 # type/build caches
 *.tsbuildinfo
 .turbo
@@ -39,11 +48,12 @@ lerna-debug.log*
 # OS / editors
 .DS_Store
 .idea
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+#.vscode/*
+#!.vscode/settings.json
+#!.vscode/tasks.json
+#!.vscode/launch.json
+#!.vscode/extensions.json
+.vscode
 
 # husky internals
 .husky/_
