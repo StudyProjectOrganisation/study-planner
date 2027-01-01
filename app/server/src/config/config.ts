@@ -27,14 +27,17 @@ function readEnv(name: string, stack: string[] = []): string | undefined {
 
 function getAppConfig() {
 	const port = Number(readEnv("SERVER_PORT") ?? 8000);
+	const clientPort = Number(readEnv("CLIENT_PORT") ?? 3000);
 	const maxUploadFileSizeMb = Number(readEnv("UPLOAD_MAX_FILE_SIZE_MB") ?? 25);
 
 	return {
 		// App config
 		nodeEnv: readEnv("NODE_ENV") ?? "development",
 		port,
+		clientPort,
 		debug: readEnv("DEBUG") === "true",
-		baseUrl: readEnv("BASE_URL") ?? `http://localhost:${port}`,
+		// Public origin is the Next.js server (it proxies /api to this API).
+		baseUrl: readEnv("BASE_URL") ?? `http://localhost:${clientPort}`,
 
 		// Database (SQLite)
 		dbUrl: readEnv("DB_URL") ?? "file:./prisma/dev.db",

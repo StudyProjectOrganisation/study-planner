@@ -1,22 +1,4 @@
 services:
-  caddy:
-    image: caddy:2.11.9
-    restart: unless-stopped
-    env_file:
-      - ./.env
-    environment:
-      DOMAIN: ${DOMAIN:-localhost}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - app
-
   app:
     build:
       context: .
@@ -39,9 +21,10 @@ services:
       migrate:
         condition: service_completed_successfully
     restart: unless-stopped
-    expose:
-      - "${CLIENT_PORT:-3000}"
-      - "${SERVER_PORT:-8000}"
+    # Only Next.js is published; it proxies /api to the API server
+    # (127.0.0.1:${SERVER_PORT}) via rewrites in next.config.ts.
+    ports:
+      - "${CLIENT_PORT:-3000}:${CLIENT_PORT:-3000}"
 
   migrate:
     build:
@@ -59,7 +42,5 @@ services:
     restart: "no"
 
 volumes:
-  caddy_data:
-  caddy_config:
   sqlite_data:
   uploads_data:
