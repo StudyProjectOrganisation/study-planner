@@ -4,6 +4,8 @@ from langchain_community.document_loaders import PyPDFLoader
 import numpy as np
 from pydantic import BaseModel, Field
 import ollama
+import similarchunksidentifier
+import sys
 class topicParser(BaseModel):
     topics: list[str] = Field(
     description="""A list of distinct, self-explanatory syllabus study topics (one topic per string). Exclude document headers, page numbers, or vague fragments that would not make sense on their own."
@@ -30,9 +32,8 @@ def Topic_Getter(pdf_file):
         part.page_content,
         keyphrase_ngram_range=(1, 5),
         stop_words="english",
-        use_mmr=True,
-        diversity=0.6,
-        top_n=100000000000000000000000000000
+        use_mmr=False,
+        top_n=sys.maxsize
     )
 
         if not topics:
@@ -49,12 +50,17 @@ def Topic_Getter(pdf_file):
     
     # 2. Now filter each individual (topic, score) pair against that threshold
         print(f"--- Chunk {i} (Threshold: {dynamic_threshold:.2f}) ---")
+       
         for topic, score in topics:
             if score >= dynamic_threshold:
                 print(f"--- Chunk {i} (Threshold: {dynamic_threshold:.2f}) ---")
                 print(f"  {topic} (Score: {score:.2f})")
+                print(topic)
                 starting_array.append(topic)
+    starting_array = similarchunksidentifier.Cut_repetition(starting_array)
+    print(starting_array)
     return starting_array
+
 
 
 
@@ -74,7 +80,7 @@ Rewrite them into a clean, accurate syllabus checklist of study topics by follow
 5. Merge duplicate fragments that refer to the exact same topic.
 """
 
-    answer = ollama.generate(model ="qwen2.5:1.5b" ,system =  SYSTEM_PROMPT, prompt=f"Apply what u know for {Topic_Getter(pdf_name)}", format=topicParser.model_json_schema())
+    answer = ollama.generate(model ="qwen2.5-coder:3b" ,system =  SYSTEM_PROMPT, prompt=f"APPLY THE SYSTEM PROMPT INSTRUCTIONS  AND ENSURE THAT EVERY SINGLE TOPIC MENTIONED THERE IS SAID NO VAGUENESS {" ".join(Topic_Getter(pdf_name))}", format=topicParser.model_json_schema())
     parsed_answer = topicParser.model_validate_json(answer["response"])
     return parsed_answer.topics
 
