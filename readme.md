@@ -67,11 +67,22 @@ Everything in one calm, clear view — see your week at a glance, spot the topic
 
 ### Prerequisites
 
-- [Docker](https://docs.docker.com/get-docker/) with Docker Compose
-- A [Google Cloud](https://console.cloud.google.com/) project with OAuth credentials — if you want Google sign-in
+- [Bun](https://bun.sh/docs/installation) 1.4 — the repo is a Bun workspace (`app/*`); CI and Docker both pin Bun 1.4
+- A [Google Cloud](https://console.cloud.google.com/) project with OAuth credentials — only if you want Google sign-in (email/password sign-in and the seeded dev user work without it)
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose — only for the optional Docker setup in step 4
 - _(AI module only)_ Python 3.12 and [Ollama](https://ollama.com/)
 
-### 1. Configure environment variables
+### 1. Install dependencies
+
+Run from the repo root — this installs the `client`, `server`, and `shared` workspaces together:
+
+```bash
+bun install
+```
+
+_(The server's `postinstall` also generates the Prisma client. If you ever hit a missing-client error, run `bun --filter server db:generate`.)_
+
+### 2. Configure environment variables
 
 ```bash
 cp .env.example .env
@@ -79,24 +90,53 @@ cp .env.example .env
 
 Then edit `.env` and fill in:
 
-| Variable                      | What it is                                        |
-| ----------------------------- | ------------------------------------------------- |
-| `GOOGLE_ID` / `GOOGLE_SECRET` | Your Google OAuth credentials                     |
-| `BETTER_AUTH_SECRET`          | A random string of at least 32 characters         |
-| `CLIENT_PORT`                 | Port the app is published on — defaults to `3000` |
-| `SERVER_PORT`                 | Internal API server port — defaults to `8000`     |
+| Variable                                                    | What it is                                                                                                                                     |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`                                        | Auth session secret — set your own random string of at least 32 characters before first run                                                    |
+| `NODE_ENV`                                                  | `development` for local dev (the dev-user seeder requires it); Docker forces `production`                                                      |
+| `CLIENT_PORT` / `SERVER_PORT`                               | Web app / API server ports — default to `3000` / `8000`                                                                                        |
+| `BASE_URL` / `BETTER_AUTH_URL`                              | Public origin of the web app — defaults derive from `CLIENT_PORT`                                                                              |
+| `DB_URL`                                                    | SQLite database — local default `file:./prisma/dev.db` (under `app/server/prisma/`); Docker overrides it to a path in the `sqlite_data` volume |
+| `UPLOADS_DIR` / `UPLOAD_MAX_FILE_SIZE_MB`                   | Upload folder (local `./uploads`; Docker `/app/uploads`) and per-file size limit (default 25 MB)                                               |
+| `GOOGLE_ID` / `GOOGLE_SECRET`                               | Google OAuth credentials — only needed for Google sign-in; leaving the `.env.example` placeholders keeps email/password sign-in working        |
+| `NEXT_PUBLIC_API_URL`                                       | Keep as `/api` — the browser stays same-origin and Next.js rewrites proxy `/api/*` to the API server on `127.0.0.1:${SERVER_PORT}`             |
+| `SEED_USER_NAME` / `SEED_USER_EMAIL` / `SEED_USER_PASSWORD` | Dev-only user created by the seeder in step 3 (defaults: `Dev User` / `dev@example.com` / `change_me_dev_password`)                            |
 
-### 2. Start the app
+### 3. Set up the database
+
+```bash
+# Create the local SQLite database and apply the Prisma migrations
+bun --filter server db:migrate
+
+# Optional (development only): seed the dev user from SEED_USER_* in .env
+bun --filter server db:seed
+```
+
+### 4. Start the app
+
+Both processes must run together — in two terminals:
+
+```bash
+# Terminal 1 — API server (NestJS watch mode on SERVER_PORT; Swagger UI at /api/docs)
+bun --filter server start:dev
+
+# Terminal 2 — web app (Next.js dev server on CLIENT_PORT)
+bun --filter client dev
+```
+
+#### Alternative — Docker Compose
+
+Prefer not to run Bun locally? The same app also runs as a single production-style container. You still need a root `.env` first (step 2) — Compose loads it via `env_file` and forces `NODE_ENV=production` plus the volume-backed `DB_URL` / `UPLOADS_DIR` paths:
 
 ```bash
 docker compose up --build -d
 ```
 
-This builds the app, runs the database migrations (`migrate` service), and starts everything. Only Next.js is published — it proxies `/api` to the API server — and the SQLite database and uploaded files live in persistent Docker volumes (`sqlite_data`, `uploads_data`), so your data survives restarts.
+The `migrate` service runs `prisma migrate deploy` first, then the app container starts the API server and the Next.js standalone client. Only the client port (`CLIENT_PORT`, default `3000`) is published — Next.js proxies `/api` to the API server internally — and the SQLite database and uploads live in the persistent `sqlite_data` and `uploads_data` volumes, so your data survives restarts. _(The dev-user seeder does not run in Docker — `NODE_ENV` is `production` there — so sign up in the app or use Google sign-in instead.)_
 
-### 3. Open Study Planner
+### 5. Open Study Planner
 
-Go to <http://localhost:3000> (or `http://localhost:${CLIENT_PORT}` if you changed the port).
+Go to <http://localhost:3000> (or `http://localhost:${CLIENT_PORT}` if you changed the port). If you seeded the dev user, sign in with `SEED_USER_EMAIL` / `SEED_USER_PASSWORD` from your `.env`.
 
 ## AI Module
 
@@ -123,8 +163,33 @@ app/
 
 ## Common Commands
 
+Local development (Bun):
+
 ```bash
-# Start in the background
+# Install / update workspace dependencies
+bun install
+
+# API server (watch mode) — terminal 1
+bun --filter server start:dev
+
+# Web app (Next.js dev server) — terminal 2
+bun --filter client dev
+
+# Database: apply migrations / seed dev user / open Prisma Studio
+bun --filter server db:migrate
+bun --filter server db:seed
+bun --filter server db:studio
+
+# Tests and checks (from the repo root)
+bun run test    # all workspaces
+bun run lint    # Biome lint
+bun run ci      # Biome CI check (same as CI)
+```
+
+Docker Compose (alternative production-style setup — see Getting Started step 4):
+
+```bash
+# Start in the background (runs migrations, then starts client + API)
 docker compose up --build -d
 
 # Stop the app
