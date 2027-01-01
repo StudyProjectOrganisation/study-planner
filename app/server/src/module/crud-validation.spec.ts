@@ -5,6 +5,8 @@ import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StandardSchemaValidationPipe } from "@/library/nestjs-zod/nestjs-zod.js";
+import { DashboardController } from "@/module/dashboard/dashboard.controller.js";
+import { DashboardService } from "@/module/dashboard/dashboard.service.js";
 import { StudySessionsController } from "@/module/study-sessions/study-sessions.controller.js";
 import { StudySessionsService } from "@/module/study-sessions/study-sessions.service.js";
 import { SubjectsController } from "@/module/subjects/subjects.controller.js";
@@ -38,6 +40,9 @@ describe("CRUD endpoint validation", () => {
 		update: vi.fn(),
 		remove: vi.fn(),
 	};
+	const dashboardService = {
+		getWeek: vi.fn(),
+	};
 
 	beforeEach(async () => {
 		vi.clearAllMocks();
@@ -46,8 +51,14 @@ describe("CRUD endpoint validation", () => {
 				SubjectsController,
 				TasksController,
 				StudySessionsController,
+				DashboardController,
 			],
-			providers: [SubjectsService, TasksService, StudySessionsService],
+			providers: [
+				SubjectsService,
+				TasksService,
+				StudySessionsService,
+				DashboardService,
+			],
 		})
 			.overrideProvider(SubjectsService)
 			.useValue(subjectsService)
@@ -55,6 +66,8 @@ describe("CRUD endpoint validation", () => {
 			.useValue(tasksService)
 			.overrideProvider(StudySessionsService)
 			.useValue(studySessionsService)
+			.overrideProvider(DashboardService)
+			.useValue(dashboardService)
 			.compile();
 
 		app = moduleRef.createNestApplication();
@@ -120,6 +133,34 @@ describe("CRUD endpoint validation", () => {
 			})
 			.expect(400);
 		expect(studySessionsService.create).not.toHaveBeenCalled();
+	});
+
+	it("returns the dashboard week for the session user", async () => {
+		dashboardService.getWeek.mockResolvedValue({
+			weekStart: "2026-02-02",
+			weekLabel: "Week 6",
+			days: [],
+			topicGroups: [],
+			focusBlocks: [],
+		});
+
+		await request(app.getHttpServer())
+			.get("/dashboard/week?date=2026-02-02")
+			.expect(200)
+			.expect((res) => {
+				expect(res.body.weekLabel).toBe("Week 6");
+			});
+
+		expect(dashboardService.getWeek).toHaveBeenCalledWith("user-1", {
+			date: "2026-02-02",
+		});
+	});
+
+	it("rejects an invalid dashboard date", async () => {
+		await request(app.getHttpServer())
+			.get("/dashboard/week?date=not-a-date")
+			.expect(400);
+		expect(dashboardService.getWeek).not.toHaveBeenCalled();
 	});
 
 	it("returns 400 for invalid task filters", async () => {
