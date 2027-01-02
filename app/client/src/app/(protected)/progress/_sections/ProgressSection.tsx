@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CourseProgressRow } from "../_components/CourseProgressRow";
 import { CourseTimeChart } from "../_components/CourseTimeChart";
 import { DatedTopicRow } from "../_components/DatedTopicRow";
 import { formatDuration } from "../_components/duration";
 import { ProgressBar } from "../_components/ProgressBar";
+import { ProgressSkeleton } from "../_components/ProgressSkeleton";
 import { TopicStatusChart } from "../_components/TopicStatusChart";
 import { useProgress } from "../_hooks/progress/hook-client";
 
@@ -54,13 +54,7 @@ export function ProgressSection() {
 						Loading your progress…
 					</p>
 				</div>
-				<div aria-hidden="true" className="space-y-5">
-					<div className="grid items-start gap-5 lg:grid-cols-12">
-						<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-7" />
-						<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-5" />
-					</div>
-					<Skeleton className="h-56 rounded-3xl bg-white motion-reduce:animate-none" />
-				</div>
+				<ProgressSkeleton />
 			</div>
 		);
 	}

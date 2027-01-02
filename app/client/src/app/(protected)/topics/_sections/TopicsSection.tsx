@@ -9,11 +9,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AddTopicForm } from "../_components/AddTopicForm";
 import { formatDuration } from "../_components/duration";
 import { STATUS_LABELS, STATUS_OPTIONS } from "../_components/labels";
 import { TopicRow } from "../_components/TopicRow";
+import { TopicsSkeleton } from "../_components/TopicsSkeleton";
 import {
 	useCourses,
 	useTopics,
@@ -75,13 +75,7 @@ export function TopicsSection() {
 						Loading your topics…
 					</p>
 				</div>
-				<div
-					aria-hidden="true"
-					className="grid items-start gap-5 lg:grid-cols-12"
-				>
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-7" />
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-5" />
-				</div>
+				<TopicsSkeleton />
 			</div>
 		);
 	}

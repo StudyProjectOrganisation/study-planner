@@ -4,9 +4,9 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AddCourseForm } from "../_components/AddCourseForm";
 import { CourseRow } from "../_components/CourseRow";
+import { CoursesSkeleton } from "../_components/CoursesSkeleton";
 import { formatDuration } from "../_components/duration";
 import { useCourses, useTasks } from "../_hooks/courses/hook-client";
 
@@ -49,13 +49,7 @@ export function CoursesSection() {
 						Loading your courses…
 					</p>
 				</div>
-				<div
-					aria-hidden="true"
-					className="grid items-start gap-5 lg:grid-cols-12"
-				>
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-7" />
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-5" />
-				</div>
+				<CoursesSkeleton />
 			</div>
 		);
 	}
