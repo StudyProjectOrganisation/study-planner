@@ -1,12 +1,34 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createTopic, getCourses, getTopics, updateTopicStatus } from "./hook";
+import {
+	createTopic,
+	getCourse,
+	getCourses,
+	getTopic,
+	getTopics,
+	updateTopicStatus,
+} from "./hook";
 
 export function useTopics() {
 	return useQuery({
 		queryKey: ["topics"],
 		queryFn: getTopics,
+	});
+}
+
+export function useTopic(id: string) {
+	return useQuery({
+		queryKey: ["topics", "detail", id],
+		queryFn: () => getTopic(id),
+	});
+}
+
+export function useCourse(id?: string) {
+	return useQuery({
+		queryKey: ["courses", "detail", id ?? ""],
+		queryFn: () => getCourse(id as string),
+		enabled: Boolean(id),
 	});
 }
 

@@ -8,6 +8,8 @@ keybert
 langchain-community
 langchain-text-splitters
 pydantic
+fastapi
+uvicorn
 
 #for the calendar integration I'll add langgraph but as that hasn't been started yet it'll be added later
 

@@ -70,7 +70,7 @@ export class DashboardService {
 					tasks: {
 						where: { status: { not: "DONE" } },
 						orderBy: { createdAt: "asc" },
-						select: { title: true },
+						select: { id: true, title: true },
 					},
 				},
 			}),
@@ -100,17 +100,29 @@ export class DashboardService {
 				),
 				subjectName: session.task.subject.name,
 				subjectColor: session.task.subject.color,
+				taskId: session.taskId,
+				subjectId: session.task.subject.id,
 			});
 		}
 
 		const topicGroups = subjects
 			.filter((subject) => subject.tasks.length > 0)
-			.map((subject) => ({
-				id: subject.id,
-				label: subject.name,
-				color: subject.color,
-				topics: [...new Set(subject.tasks.map((task) => task.title))],
-			}));
+			.map((subject) => {
+				const seenTopicIds = new Set<string>();
+				const topics = subject.tasks.filter((task) => {
+					if (seenTopicIds.has(task.id)) {
+						return false;
+					}
+					seenTopicIds.add(task.id);
+					return true;
+				});
+				return {
+					id: subject.id,
+					label: subject.name,
+					color: subject.color,
+					topics,
+				};
+			});
 
 		const firstDayWithBlocks = days.find((day) => day.blocks.length > 0);
 		const counts = { focus: 0, break: 0 };

@@ -54,6 +54,14 @@ function getAppConfig() {
 		// Google
 		googleId: readEnv("GOOGLE_ID"),
 		googleSecret: readEnv("GOOGLE_SECRET"),
+
+		// Planner AI service (Python/Ollama bridge in app/ai/planner_service.py).
+		// In Docker the entrypoint starts it on AI_PORT; locally run uvicorn there.
+		aiPort: Number(readEnv("AI_PORT") ?? 8001),
+		aiServiceUrl:
+			readEnv("AI_SERVICE_URL") ??
+			`http://127.0.0.1:${Number(readEnv("AI_PORT") ?? 8001)}`,
+		aiModel: readEnv("AI_MODEL") ?? "llama3.2",
 	};
 }
 

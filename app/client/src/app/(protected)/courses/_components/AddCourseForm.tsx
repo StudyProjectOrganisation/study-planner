@@ -1,10 +1,11 @@
 "use client";
 
 import { createSubjectSchema } from "@study-planner/shared/schema/subject";
-import { Plus } from "lucide-react";
+import { BookOpen, Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePersistentForm } from "@/hooks/use-persistent-form";
 import { useCreateCourse } from "../_hooks/courses/hook-client";
 
 // Chart palette from globals.css (--chart-1…5) plus the ink used for
@@ -19,9 +20,17 @@ const COLOR_OPTIONS = [
 	{ value: "#0b0d1a", label: "Ink" },
 ] as const;
 
+type CourseDraft = {
+	name: string;
+	color: string;
+};
+
 export function AddCourseForm() {
-	const [name, setName] = useState("");
-	const [color, setColor] = useState<string>(COLOR_OPTIONS[0].value);
+	const [draft, setDraft] = usePersistentForm<CourseDraft>("add-course-draft", {
+		name: "",
+		color: COLOR_OPTIONS[0].value,
+	});
+	const { name, color } = draft;
 	const [nameError, setNameError] = useState<string | null>(null);
 	const [justAdded, setJustAdded] = useState<string | null>(null);
 	const { mutate, isPending, isError } = useCreateCourse();
@@ -49,7 +58,8 @@ export function AddCourseForm() {
 		setNameError(null);
 		mutate(parsed.data, {
 			onSuccess: (course) => {
-				setName("");
+				// Keep the colour draft; only clear what was submitted.
+				setDraft((current) => ({ ...current, name: "" }));
 				setJustAdded(course.name);
 			},
 		});
@@ -57,12 +67,22 @@ export function AddCourseForm() {
 
 	return (
 		<article className="rounded-3xl border border-outline bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6">
-			<h2 className="font-heading text-lg font-semibold text-on-surface">
-				Add a course
-			</h2>
-			<p className="mt-1 text-sm text-on-surface-muted">
-				Its colour marks the course across your plan.
-			</p>
+			<div className="flex items-center gap-3">
+				<span
+					aria-hidden="true"
+					className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-tint text-primary"
+				>
+					<BookOpen className="size-4.5" />
+				</span>
+				<div className="min-w-0">
+					<h2 className="font-heading text-lg leading-tight font-semibold text-on-surface">
+						Add a course
+					</h2>
+					<p className="mt-0.5 text-sm text-on-surface-muted">
+						Its colour marks the course across your plan.
+					</p>
+				</div>
+			</div>
 
 			<form onSubmit={handleSubmit} noValidate className="mt-5 space-y-5">
 				<div>
@@ -77,14 +97,17 @@ export function AddCourseForm() {
 						type="text"
 						value={name}
 						onChange={(event) => {
-							setName(event.target.value);
+							setDraft((current) => ({
+								...current,
+								name: event.target.value,
+							}));
 							if (nameError) setNameError(null);
 						}}
 						placeholder="e.g. Linear Algebra"
 						autoComplete="off"
 						aria-invalid={nameError ? true : undefined}
 						aria-describedby={nameError ? "course-name-error" : undefined}
-						className="mt-2 h-10 rounded-md bg-white px-3 text-sm text-on-surface md:text-sm"
+						className="mt-2 h-11 rounded-lg bg-white px-3 text-sm text-on-surface md:text-sm"
 					/>
 					{nameError ? (
 						<p
@@ -115,13 +138,18 @@ export function AddCourseForm() {
 									name="course-color"
 									value={option.value}
 									checked={color === option.value}
-									onChange={() => setColor(option.value)}
+									onChange={() =>
+										setDraft((current) => ({
+											...current,
+											color: option.value,
+										}))
+									}
 									aria-label={option.label}
 									className="peer sr-only"
 								/>
 								<span
 									aria-hidden="true"
-									className="size-10 rounded-lg border border-outline transition-colors duration-150 peer-checked:ring-2 peer-checked:ring-ring peer-checked:ring-offset-2 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
+									className="size-10 rounded-xl border border-outline transition-colors duration-150 peer-checked:ring-2 peer-checked:ring-ring peer-checked:ring-offset-2 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
 									style={{ backgroundColor: option.value }}
 								/>
 							</label>
@@ -138,7 +166,7 @@ export function AddCourseForm() {
 				<Button
 					type="submit"
 					disabled={isPending}
-					className="h-10 w-full rounded-md bg-inverse-surface text-sm text-on-primary transition-colors duration-150 hover:bg-inverse-surface-hover"
+					className="h-11 w-full rounded-lg bg-inverse-surface text-sm text-on-primary transition-colors duration-150 hover:bg-inverse-surface-hover"
 				>
 					<Plus aria-hidden="true" className="size-4" />
 					{isPending ? "Adding…" : "Add course"}

@@ -1,12 +1,12 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { BookOpen, Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AddCourseForm } from "../_components/AddCourseForm";
 import { CourseRow } from "../_components/CourseRow";
+import { CoursesSkeleton } from "../_components/CoursesSkeleton";
 import { formatDuration } from "../_components/duration";
 import { useCourses, useTasks } from "../_hooks/courses/hook-client";
 
@@ -49,13 +49,7 @@ export function CoursesSection() {
 						Loading your courses…
 					</p>
 				</div>
-				<div
-					aria-hidden="true"
-					className="grid items-start gap-5 lg:grid-cols-12"
-				>
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-7" />
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-5" />
-				</div>
+				<CoursesSkeleton />
 			</div>
 		);
 	}
@@ -117,21 +111,29 @@ export function CoursesSection() {
 
 	return (
 		<div className={`${pageClass} space-y-5`}>
-			<div>
-				<h1 className={titleClass}>Courses</h1>
-				{data.length > 0 ? (
-					<p className="mt-1 text-sm tabular-nums text-on-surface-muted">
-						{tasks.length === 1 ? "1 topic" : `${tasks.length} topics`} ·{" "}
-						{totalPlannedMinutes > 0
-							? `${formatDuration(totalPlannedMinutes)} planned`
-							: "no time planned"}{" "}
-						across {data.length} {data.length === 1 ? "course" : "courses"}
-					</p>
-				) : null}
+			<div className="flex items-center gap-3.5">
+				<span
+					aria-hidden="true"
+					className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-surface-tint text-primary"
+				>
+					<BookOpen className="size-5" />
+				</span>
+				<div className="min-w-0">
+					<h1 className={titleClass}>Courses</h1>
+					{data.length > 0 ? (
+						<p className="mt-1 text-sm tabular-nums text-on-surface-muted">
+							{tasks.length === 1 ? "1 topic" : `${tasks.length} topics`} ·{" "}
+							{totalPlannedMinutes > 0
+								? `${formatDuration(totalPlannedMinutes)} planned`
+								: "no time planned"}{" "}
+							across {data.length} {data.length === 1 ? "course" : "courses"}
+						</p>
+					) : null}
+				</div>
 			</div>
 
 			<div className="grid items-start gap-5 lg:grid-cols-12">
-				<article className={`${panelClass} lg:col-span-7`}>
+				<article className={`${panelClass} lg:col-span-8`}>
 					<div className="flex flex-wrap items-start justify-between gap-3">
 						<div>
 							<h2 className="font-heading text-lg font-semibold text-on-surface">
@@ -159,37 +161,49 @@ export function CoursesSection() {
 									value={query}
 									onChange={(event) => setQuery(event.target.value)}
 									placeholder="Search courses"
-									className="h-10 rounded-md bg-white pr-3 pl-9 text-sm text-on-surface md:text-sm"
+									className="h-11 rounded-lg bg-white pr-3 pl-10 text-sm text-on-surface shadow-[0_1px_2px_rgba(11,13,26,0.04)] md:text-sm"
 								/>
 							</div>
 						) : null}
 					</div>
 
 					{data.length === 0 ? (
-						<div className="mt-5 rounded-xl border border-dashed border-outline-variant px-4 py-6">
-							<p className="text-sm text-on-surface-muted">
+						<div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-outline-variant px-4 py-10 text-center">
+							<span
+								aria-hidden="true"
+								className="flex size-11 items-center justify-center rounded-full bg-surface-container-low text-on-surface-muted"
+							>
+								<BookOpen className="size-5" />
+							</span>
+							<p className="mt-3 max-w-xs text-sm text-on-surface-muted">
 								No courses yet. Add your first course using the form.
 							</p>
 						</div>
 					) : visibleCourses.length === 0 ? (
-						<div className="mt-5 rounded-xl border border-dashed border-outline-variant px-4 py-6">
-							<p className="text-sm text-on-surface-muted">
+						<div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-outline-variant px-4 py-10 text-center">
+							<span
+								aria-hidden="true"
+								className="flex size-11 items-center justify-center rounded-full bg-surface-container-low text-on-surface-muted"
+							>
+								<Search className="size-5" />
+							</span>
+							<p className="mt-3 text-sm text-on-surface-muted">
 								No courses match “{query.trim()}”.
 							</p>
 							<Button
 								type="button"
 								variant="outline"
 								size="sm"
-								className="mt-3 rounded-md"
+								className="mt-3 rounded-lg"
 								onClick={() => setQuery("")}
 							>
 								Clear search
 							</Button>
 						</div>
 					) : (
-						<ul className="mt-2 divide-y divide-outline">
+						<ul className="mt-4 grid gap-4 sm:grid-cols-2">
 							{visibleCourses.map((course) => (
-								<li key={course.id} className="py-4 first:pt-3 last:pb-0">
+								<li key={course.id}>
 									<CourseRow
 										course={course}
 										stats={
@@ -205,7 +219,7 @@ export function CoursesSection() {
 					)}
 				</article>
 
-				<div className="lg:col-span-5 lg:sticky lg:top-5">
+				<div className="lg:col-span-4 lg:sticky lg:top-5">
 					<AddCourseForm />
 				</div>
 			</div>

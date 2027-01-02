@@ -136,6 +136,17 @@ export const Default: Story = {
 		).toBeVisible();
 		await expect(canvas.getByText(/Due 5 Jan 2020 · Physics/)).toBeVisible();
 
+		// Charts: the status donut, its legend, and the per-course time panel.
+		await expect(canvas.getByText("Still to do")).toBeVisible();
+		await expect(
+			canvas.getByRole("heading", { name: "Time by course" }),
+		).toBeVisible();
+		await expect(canvas.getByText("Estimated")).toBeVisible();
+		await expect(canvas.getByText("Studied")).toBeVisible();
+		await expect(
+			canvasElement.querySelectorAll('[data-slot="chart"]').length,
+		).toBe(2);
+
 		// Default by-course order is most progress first.
 		const courseHeadings = () =>
 			canvas

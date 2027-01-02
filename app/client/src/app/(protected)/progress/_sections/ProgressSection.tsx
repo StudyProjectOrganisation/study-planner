@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CourseProgressRow } from "../_components/CourseProgressRow";
+import { CourseTimeChart } from "../_components/CourseTimeChart";
 import { DatedTopicRow } from "../_components/DatedTopicRow";
 import { formatDuration } from "../_components/duration";
 import { ProgressBar } from "../_components/ProgressBar";
+import { ProgressSkeleton } from "../_components/ProgressSkeleton";
+import { TopicStatusChart } from "../_components/TopicStatusChart";
 import { useProgress } from "../_hooks/progress/hook-client";
 
 // SidebarInset already renders the single <main> landmark for protected
@@ -52,13 +54,7 @@ export function ProgressSection() {
 						Loading your progress…
 					</p>
 				</div>
-				<div aria-hidden="true" className="space-y-5">
-					<div className="grid items-start gap-5 lg:grid-cols-12">
-						<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-7" />
-						<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-5" />
-					</div>
-					<Skeleton className="h-56 rounded-3xl bg-white motion-reduce:animate-none" />
-				</div>
+				<ProgressSkeleton />
 			</div>
 		);
 	}
@@ -205,6 +201,16 @@ export function ProgressSection() {
 						className="mt-3"
 					/>
 
+					<div className="mt-5">
+						<TopicStatusChart
+							doneTopics={data.doneTopics}
+							inProgressTopics={data.inProgressTopics}
+							todoTopics={data.todoTopics}
+							totalTopics={data.totalTopics}
+							percent={data.percent}
+						/>
+					</div>
+
 					<dl className="mt-4 divide-y divide-outline">
 						{statRows.map((row) => (
 							<div
@@ -271,6 +277,23 @@ export function ProgressSection() {
 					</article>
 				</div>
 			</div>
+
+			{data.courses.some(
+				(course) => course.estimatedMinutes > 0 || course.studiedMinutes > 0,
+			) ? (
+				<article className={panelClass}>
+					<h2 className="font-heading text-lg font-semibold text-on-surface">
+						Time by course
+					</h2>
+					<p className="mt-1 text-sm text-on-surface-muted">
+						Estimated time is the estimate on each topic. Studied time counts
+						sessions with recorded start and end times.
+					</p>
+					<div className="mt-3">
+						<CourseTimeChart courses={data.courses} />
+					</div>
+				</article>
+			) : null}
 
 			<article className={panelClass}>
 				<div className="flex flex-wrap items-start justify-between gap-3">

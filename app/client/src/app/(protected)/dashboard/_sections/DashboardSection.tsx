@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { BlockTimeline } from "../_components/BlockTimeline";
+import { DashboardSkeleton } from "../_components/DashboardSkeleton";
 import { DatePicker } from "../_components/DatePicker";
 import { formatDuration } from "../_components/duration";
 import { TopicClusters } from "../_components/TopicClusters";
@@ -31,13 +31,7 @@ export function DashboardSection() {
 						Loading your week…
 					</p>
 				</div>
-				<div aria-hidden="true" className="space-y-5">
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none" />
-					<div className="grid gap-5 lg:grid-cols-12">
-						<Skeleton className="h-56 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-7" />
-						<Skeleton className="h-56 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-5" />
-					</div>
-				</div>
+				<DashboardSkeleton />
 			</div>
 		);
 	}

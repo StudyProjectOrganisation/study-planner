@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/library/axios";
-import { createTopic, getCourses, getTopics, updateTopicStatus } from "./hook";
+import {
+	createTopic,
+	getCourse,
+	getCourses,
+	getTopic,
+	getTopics,
+	updateTopicStatus,
+} from "./hook";
 
 vi.mock("@/library/axios", () => ({
 	api: {
@@ -59,6 +66,48 @@ describe("getTopics", () => {
 
 		await expect(getTopics()).rejects.toThrow(
 			"Could not load your topics. Please try again.",
+		);
+	});
+});
+
+describe("getTopic", () => {
+	it("fetches a single task by id with credentials and parses it", async () => {
+		get.mockResolvedValue({ data: validTopic });
+
+		const result = await getTopic(validTopic.id);
+
+		expect(get).toHaveBeenCalledWith(`/tasks/${validTopic.id}`, {
+			withCredentials: true,
+		});
+		expect(result.title).toBe("Eigenvalues");
+	});
+
+	it("throws a friendly error when the response does not match the schema", async () => {
+		get.mockResolvedValue({ data: { title: 6 } });
+
+		await expect(getTopic(validTopic.id)).rejects.toThrow(
+			"Could not load this topic. Please try again.",
+		);
+	});
+});
+
+describe("getCourse", () => {
+	it("fetches a single subject by id with credentials and parses it", async () => {
+		get.mockResolvedValue({ data: validCourse });
+
+		const result = await getCourse(validCourse.id);
+
+		expect(get).toHaveBeenCalledWith(`/subjects/${validCourse.id}`, {
+			withCredentials: true,
+		});
+		expect(result.name).toBe("Linear Algebra");
+	});
+
+	it("throws a friendly error when the response does not match the schema", async () => {
+		get.mockResolvedValue({ data: { name: 6 } });
+
+		await expect(getCourse(validCourse.id)).rejects.toThrow(
+			"Could not load this course. Please try again.",
 		);
 	});
 });

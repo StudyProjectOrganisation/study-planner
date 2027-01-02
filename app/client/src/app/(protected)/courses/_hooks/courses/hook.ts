@@ -26,6 +26,19 @@ export async function getCourses(): Promise<SubjectResponse[]> {
 	return parsed.data;
 }
 
+export async function getCourse(id: string): Promise<SubjectResponse> {
+	const { data } = await api.get(`/subjects/${id}`, {
+		withCredentials: true,
+	});
+
+	const parsed = subjectResponseSchema.safeParse(data);
+	if (!parsed.success) {
+		throw new Error("Could not load this course. Please try again.");
+	}
+
+	return parsed.data;
+}
+
 export async function getTasks(): Promise<TaskResponse[]> {
 	const { data } = await api.get("/tasks", {
 		withCredentials: true,

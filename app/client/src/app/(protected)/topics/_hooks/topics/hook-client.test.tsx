@@ -2,23 +2,36 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryProvider } from "@/lib/query-provider";
-import { createTopic, getCourses, getTopics, updateTopicStatus } from "./hook";
 import {
+	createTopic,
+	getCourse,
+	getCourses,
+	getTopic,
+	getTopics,
+	updateTopicStatus,
+} from "./hook";
+import {
+	useCourse,
 	useCourses,
 	useCreateTopic,
+	useTopic,
 	useTopics,
 	useUpdateTopicStatus,
 } from "./hook-client";
 
 vi.mock("./hook", () => ({
 	getTopics: vi.fn(),
+	getTopic: vi.fn(),
 	getCourses: vi.fn(),
+	getCourse: vi.fn(),
 	createTopic: vi.fn(),
 	updateTopicStatus: vi.fn(),
 }));
 
 const mockedGetTopics = vi.mocked(getTopics);
+const mockedGetTopic = vi.mocked(getTopic);
 const mockedGetCourses = vi.mocked(getCourses);
+const mockedGetCourse = vi.mocked(getCourse);
 const mockedCreateTopic = vi.mocked(createTopic);
 const mockedUpdateTopicStatus = vi.mocked(updateTopicStatus);
 
@@ -52,7 +65,9 @@ const validTopic = {
 describe("useTopics", () => {
 	beforeEach(() => {
 		mockedGetTopics.mockReset();
+		mockedGetTopic.mockReset();
 		mockedGetCourses.mockReset();
+		mockedGetCourse.mockReset();
 		mockedCreateTopic.mockReset();
 		mockedUpdateTopicStatus.mockReset();
 	});
@@ -65,6 +80,39 @@ describe("useTopics", () => {
 		await waitFor(() => expect(result.current.isSuccess).toBe(true));
 		expect(result.current.data?.[0].title).toBe("Eigenvalues");
 		expect(mockedGetTopics).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("useTopic", () => {
+	it("exposes the topic from getTopic", async () => {
+		mockedGetTopic.mockResolvedValue(validTopic);
+
+		const { result } = renderHook(() => useTopic(validTopic.id), { wrapper });
+
+		await waitFor(() => expect(result.current.isSuccess).toBe(true));
+		expect(result.current.data?.title).toBe("Eigenvalues");
+		expect(mockedGetTopic).toHaveBeenCalledTimes(1);
+		expect(mockedGetTopic).toHaveBeenCalledWith(validTopic.id);
+	});
+});
+
+describe("useCourse", () => {
+	it("exposes the course from getCourse", async () => {
+		mockedGetCourse.mockResolvedValue(validCourse);
+
+		const { result } = renderHook(() => useCourse(validCourse.id), { wrapper });
+
+		await waitFor(() => expect(result.current.isSuccess).toBe(true));
+		expect(result.current.data?.name).toBe("Linear Algebra");
+		expect(mockedGetCourse).toHaveBeenCalledTimes(1);
+		expect(mockedGetCourse).toHaveBeenCalledWith(validCourse.id);
+	});
+
+	it("does not fetch when no id is given", async () => {
+		const { result } = renderHook(() => useCourse(undefined), { wrapper });
+
+		await waitFor(() => expect(result.current.isPending).toBe(true));
+		expect(mockedGetCourse).not.toHaveBeenCalled();
 	});
 });
 

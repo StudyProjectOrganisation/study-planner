@@ -4,16 +4,16 @@ import type {
 	TaskResponse,
 	TaskStatus,
 } from "@study-planner/shared/schema/task";
-import { Search } from "lucide-react";
+import { GraduationCap, ListTodo, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AddTopicForm } from "../_components/AddTopicForm";
 import { formatDuration } from "../_components/duration";
 import { STATUS_LABELS, STATUS_OPTIONS } from "../_components/labels";
 import { TopicRow } from "../_components/TopicRow";
+import { TopicsSkeleton } from "../_components/TopicsSkeleton";
 import {
 	useCourses,
 	useTopics,
@@ -28,11 +28,10 @@ const titleClass =
 const panelClass =
 	"rounded-3xl border border-outline bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6";
 const filterButtonClass =
-	"inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
+	"inline-flex h-8 items-center rounded-xl px-3 text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 const filterActiveClass =
-	"bg-inverse-surface text-on-primary hover:bg-inverse-surface-hover";
-const filterInactiveClass =
-	"border border-outline text-on-surface-muted hover:text-on-surface";
+	"bg-card text-on-surface shadow-[0_1px_2px_rgba(11,13,26,0.12)] ring-1 ring-outline";
+const filterInactiveClass = "text-on-surface-muted hover:text-on-surface";
 
 type StatusFilter = "ALL" | TaskStatus;
 
@@ -75,13 +74,7 @@ export function TopicsSection() {
 						Loading your topics…
 					</p>
 				</div>
-				<div
-					aria-hidden="true"
-					className="grid items-start gap-5 lg:grid-cols-12"
-				>
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-7" />
-					<Skeleton className="h-72 rounded-3xl bg-white motion-reduce:animate-none lg:col-span-5" />
-				</div>
+				<TopicsSkeleton />
 			</div>
 		);
 	}
@@ -162,21 +155,29 @@ export function TopicsSection() {
 
 	return (
 		<div className={`${pageClass} space-y-5`}>
-			<div>
-				<h1 className={titleClass}>Topics</h1>
-				{data.length > 0 ? (
-					<p className="mt-1 text-sm tabular-nums text-on-surface-muted">
-						{data.length} {data.length === 1 ? "topic" : "topics"} · {doneCount}{" "}
-						done ·{" "}
-						{totalPlannedMinutes > 0
-							? `${formatDuration(totalPlannedMinutes)} planned`
-							: "no time planned"}
-					</p>
-				) : null}
+			<div className="flex items-center gap-3.5">
+				<span
+					aria-hidden="true"
+					className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-surface-tint text-primary"
+				>
+					<ListTodo className="size-5" />
+				</span>
+				<div className="min-w-0">
+					<h1 className={titleClass}>Topics</h1>
+					{data.length > 0 ? (
+						<p className="mt-1 text-sm tabular-nums text-on-surface-muted">
+							{data.length} {data.length === 1 ? "topic" : "topics"} ·{" "}
+							{doneCount} done ·{" "}
+							{totalPlannedMinutes > 0
+								? `${formatDuration(totalPlannedMinutes)} planned`
+								: "no time planned"}
+						</p>
+					) : null}
+				</div>
 			</div>
 
 			<div className="grid items-start gap-5 lg:grid-cols-12">
-				<article className={`${panelClass} lg:col-span-7`}>
+				<article className={`${panelClass} lg:col-span-8`}>
 					<div className="flex flex-wrap items-start justify-between gap-3">
 						<div>
 							<h2 className="font-heading text-lg font-semibold text-on-surface">
@@ -209,14 +210,14 @@ export function TopicsSection() {
 									value={query}
 									onChange={(event) => setQuery(event.target.value)}
 									placeholder="Search topics"
-									className="h-10 rounded-md bg-white pr-3 pl-9 text-sm text-on-surface md:text-sm"
+									className="h-11 rounded-lg bg-white pr-3 pl-10 text-sm text-on-surface shadow-[0_1px_2px_rgba(11,13,26,0.04)] md:text-sm"
 								/>
 							</div>
 						) : null}
 					</div>
 
 					{data.length > 0 ? (
-						<fieldset className="mt-4 flex flex-wrap gap-2">
+						<fieldset className="mt-4 inline-flex max-w-full flex-wrap gap-1 rounded-2xl bg-surface-container-low p-1">
 							<legend className="sr-only">Filter by status</legend>
 							<button
 								type="button"
@@ -247,27 +248,45 @@ export function TopicsSection() {
 					) : null}
 
 					{courses.length === 0 ? (
-						<div className="mt-5 rounded-xl border border-dashed border-outline-variant px-4 py-6">
-							<p className="text-sm text-on-surface-muted">
+						<div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-outline-variant px-4 py-10 text-center">
+							<span
+								aria-hidden="true"
+								className="flex size-11 items-center justify-center rounded-full bg-surface-container-low text-on-surface-muted"
+							>
+								<GraduationCap className="size-5" />
+							</span>
+							<p className="mt-3 max-w-sm text-sm text-on-surface-muted">
 								No courses yet, so there is nowhere for a topic to belong. Add a
 								course first, then its topics will appear here.
 							</p>
 							<Link
 								href="/courses"
-								className="mt-3 inline-flex h-8 items-center rounded-md border border-outline px-2.5 text-sm font-medium text-on-surface transition-colors duration-150 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+								className="mt-3 inline-flex h-9 items-center rounded-lg border border-outline px-3 text-sm font-medium text-on-surface transition-colors duration-150 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
 							>
 								Go to Courses
 							</Link>
 						</div>
 					) : data.length === 0 ? (
-						<div className="mt-5 rounded-xl border border-dashed border-outline-variant px-4 py-6">
-							<p className="text-sm text-on-surface-muted">
+						<div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-outline-variant px-4 py-10 text-center">
+							<span
+								aria-hidden="true"
+								className="flex size-11 items-center justify-center rounded-full bg-surface-container-low text-on-surface-muted"
+							>
+								<ListTodo className="size-5" />
+							</span>
+							<p className="mt-3 text-sm text-on-surface-muted">
 								No topics yet. Add your first topic using the form.
 							</p>
 						</div>
 					) : visibleTopics.length === 0 ? (
-						<div className="mt-5 rounded-xl border border-dashed border-outline-variant px-4 py-6">
-							<p className="text-sm text-on-surface-muted">
+						<div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-outline-variant px-4 py-10 text-center">
+							<span
+								aria-hidden="true"
+								className="flex size-11 items-center justify-center rounded-full bg-surface-container-low text-on-surface-muted"
+							>
+								<Search className="size-5" />
+							</span>
+							<p className="mt-3 text-sm text-on-surface-muted">
 								{query.trim() !== ""
 									? `No topics match “${query.trim()}”.`
 									: `No topics are ${statusFilter === "ALL" ? "" : STATUS_LABELS[statusFilter].toLowerCase()}.`}
@@ -276,7 +295,7 @@ export function TopicsSection() {
 								type="button"
 								variant="outline"
 								size="sm"
-								className="mt-3 rounded-md"
+								className="mt-3 rounded-lg"
 								onClick={() => {
 									setQuery("");
 									setStatusFilter("ALL");
@@ -286,19 +305,23 @@ export function TopicsSection() {
 							</Button>
 						</div>
 					) : (
-						<div className="mt-5 space-y-6">
+						<div className="mt-5 space-y-4">
 							{groups.map((group) => {
 								const groupMinutes = group.topics.reduce(
 									(sum, topic) => sum + (topic.estimatedMinutes ?? 0),
 									0,
 								);
 								return (
-									<section key={group.key} aria-label={group.label}>
-										<div className="flex flex-wrap items-baseline justify-between gap-2">
+									<section
+										key={group.key}
+										aria-label={group.label}
+										className="overflow-hidden rounded-2xl border border-outline-variant/70 bg-surface-container-low/40"
+									>
+										<div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-3.5">
 											<h3 className="flex min-w-0 items-center gap-2 font-heading text-base font-semibold text-on-surface">
 												<span
 													aria-hidden="true"
-													className="size-2.5 shrink-0 rounded-[4px]"
+													className="size-3 shrink-0 rounded-md"
 													style={{ backgroundColor: group.color }}
 												/>
 												<span className="truncate">{group.label}</span>
@@ -311,11 +334,11 @@ export function TopicsSection() {
 													: ""}
 											</span>
 										</div>
-										<ul className="mt-2 divide-y divide-outline">
+										<ul className="mt-2 divide-y divide-outline/70">
 											{group.topics.map((topic) => (
 												<li
 													key={topic.id}
-													className="py-4 first:pt-3 last:pb-0"
+													className="px-4 py-3.5 transition-colors duration-150 hover:bg-card/60"
 												>
 													<TopicRow
 														topic={topic}
@@ -335,7 +358,7 @@ export function TopicsSection() {
 					)}
 				</article>
 
-				<div className="lg:col-span-5 lg:sticky lg:top-5">
+				<div className="lg:col-span-4 lg:sticky lg:top-5">
 					<AddTopicForm courses={courses} />
 				</div>
 			</div>

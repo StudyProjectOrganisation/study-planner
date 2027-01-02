@@ -5,18 +5,26 @@ import {
 	createTaskSchema,
 	type TaskPriority,
 } from "@study-planner/shared/schema/task";
-import { Plus } from "lucide-react";
+import { ListTodo, Plus } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePersistentForm } from "@/hooks/use-persistent-form";
 import { useCreateTopic } from "../_hooks/topics/hook-client";
 import { PRIORITY_OPTIONS } from "./labels";
 
 const selectClass =
-	"h-10 w-full rounded-md border border-outline-variant bg-white px-3 text-sm text-on-surface transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-50";
+	"h-11 w-full rounded-lg border border-outline-variant bg-white px-3 text-sm text-on-surface transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-50";
 const labelClass = "text-sm font-medium text-on-surface";
 const fieldClass = "mt-2 space-y-0";
+
+type TopicDraft = {
+	title: string;
+	subjectId: string;
+	estimatedMinutes: string;
+	priority: TaskPriority;
+};
 
 type FieldErrors = {
 	title?: string | null;
@@ -25,15 +33,24 @@ type FieldErrors = {
 };
 
 export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
-	const [title, setTitle] = useState("");
-	const [subjectId, setSubjectId] = useState("");
-	const [estimatedMinutes, setEstimatedMinutes] = useState("");
-	const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
+	const [draft, setDraft] = usePersistentForm<TopicDraft>("add-topic-draft", {
+		title: "",
+		subjectId: "",
+		estimatedMinutes: "",
+		priority: "MEDIUM",
+	});
+	const { title, subjectId, estimatedMinutes, priority } = draft;
 	const [errors, setErrors] = useState<FieldErrors>({});
 	const [justAdded, setJustAdded] = useState<string | null>(null);
 	const { mutate, isPending, isError } = useCreateTopic();
 
-	const selectedSubjectId = subjectId || (courses[0] ? courses[0].id : "");
+	// A restored draft may reference a course that no longer exists.
+	const savedSubjectExists = courses.some((course) => course.id === subjectId);
+	const selectedSubjectId = savedSubjectExists
+		? subjectId
+		: courses[0]
+			? courses[0].id
+			: "";
 	const hasCourses = courses.length > 0;
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -79,8 +96,12 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 		setErrors({});
 		mutate(parsed.data, {
 			onSuccess: (topic) => {
-				setTitle("");
-				setEstimatedMinutes("");
+				// Keep course/priority draft; only clear what was submitted.
+				setDraft((current) => ({
+					...current,
+					title: "",
+					estimatedMinutes: "",
+				}));
 				setJustAdded(topic.title);
 			},
 		});
@@ -88,12 +109,22 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 
 	return (
 		<article className="rounded-3xl border border-outline bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6">
-			<h2 className="font-heading text-lg font-semibold text-on-surface">
-				Add a topic
-			</h2>
-			<p className="mt-1 text-sm text-on-surface-muted">
-				A topic belongs to one course and carries its own time estimate.
-			</p>
+			<div className="flex items-center gap-3">
+				<span
+					aria-hidden="true"
+					className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-tint text-primary"
+				>
+					<ListTodo className="size-4.5" />
+				</span>
+				<div className="min-w-0">
+					<h2 className="font-heading text-lg leading-tight font-semibold text-on-surface">
+						Add a topic
+					</h2>
+					<p className="mt-0.5 text-sm text-on-surface-muted">
+						A topic belongs to one course and carries its own time estimate.
+					</p>
+				</div>
+			</div>
 
 			<form onSubmit={handleSubmit} noValidate className="mt-5 space-y-5">
 				<div className={fieldClass}>
@@ -105,7 +136,10 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 						type="text"
 						value={title}
 						onChange={(event) => {
-							setTitle(event.target.value);
+							setDraft((current) => ({
+								...current,
+								title: event.target.value,
+							}));
 							if (errors.title) {
 								setErrors((current) => ({ ...current, title: null }));
 							}
@@ -114,7 +148,7 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 						autoComplete="off"
 						aria-invalid={errors.title ? true : undefined}
 						aria-describedby={errors.title ? "topic-title-error" : undefined}
-						className="mt-2 h-10 rounded-md bg-white px-3 text-sm text-on-surface md:text-sm"
+						className="mt-2 h-11 rounded-lg bg-white px-3 text-sm text-on-surface md:text-sm"
 					/>
 					{errors.title ? (
 						<p
@@ -136,7 +170,10 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 						value={selectedSubjectId}
 						disabled={!hasCourses}
 						onChange={(event) => {
-							setSubjectId(event.target.value);
+							setDraft((current) => ({
+								...current,
+								subjectId: event.target.value,
+							}));
 							if (errors.subjectId) {
 								setErrors((current) => ({ ...current, subjectId: null }));
 							}
@@ -200,7 +237,10 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 						inputMode="numeric"
 						value={estimatedMinutes}
 						onChange={(event) => {
-							setEstimatedMinutes(event.target.value);
+							setDraft((current) => ({
+								...current,
+								estimatedMinutes: event.target.value,
+							}));
 							if (errors.estimatedMinutes) {
 								setErrors((current) => ({
 									...current,
@@ -215,7 +255,7 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 								? "topic-estimated-minutes-error"
 								: undefined
 						}
-						className="mt-2 h-10 rounded-md bg-white px-3 text-sm text-on-surface md:text-sm"
+						className="mt-2 h-11 rounded-lg bg-white px-3 text-sm text-on-surface md:text-sm"
 					/>
 					{errors.estimatedMinutes ? (
 						<p
@@ -236,7 +276,10 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 						id="topic-priority"
 						value={priority}
 						onChange={(event) =>
-							setPriority(event.target.value as TaskPriority)
+							setDraft((current) => ({
+								...current,
+								priority: event.target.value as TaskPriority,
+							}))
 						}
 						className={`${selectClass} mt-2`}
 					>
@@ -257,7 +300,7 @@ export function AddTopicForm({ courses }: { courses: SubjectResponse[] }) {
 				<Button
 					type="submit"
 					disabled={isPending || !hasCourses}
-					className="h-10 w-full rounded-md bg-inverse-surface text-sm text-on-primary transition-colors duration-150 hover:bg-inverse-surface-hover"
+					className="h-11 w-full rounded-lg bg-inverse-surface text-sm text-on-primary transition-colors duration-150 hover:bg-inverse-surface-hover"
 				>
 					<Plus aria-hidden="true" className="size-4" />
 					{isPending ? "Adding…" : "Add topic"}

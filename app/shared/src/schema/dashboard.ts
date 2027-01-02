@@ -15,6 +15,11 @@ export const dashboardWeekBlockSchema = strictObject({
 	minutes: z.number().int().min(0),
 	subjectName: z.string(),
 	subjectColor: z.string(),
+	// The topic and course behind this block, so the dashboard card can
+	// link to the topic detail (and its course detail) instead of just
+	// showing the planned session's own id.
+	taskId: idSchema,
+	subjectId: idSchema,
 });
 export type DashboardWeekBlock = z.infer<typeof dashboardWeekBlockSchema>;
 
@@ -24,11 +29,17 @@ export const dashboardWeekDaySchema = strictObject({
 });
 export type DashboardWeekDay = z.infer<typeof dashboardWeekDaySchema>;
 
+export const dashboardTopicSummarySchema = strictObject({
+	id: idSchema,
+	title: z.string(),
+});
+export type DashboardTopicSummary = z.infer<typeof dashboardTopicSummarySchema>;
+
 export const dashboardTopicGroupSchema = strictObject({
 	id: idSchema,
 	label: z.string(),
 	color: z.string(),
-	topics: z.array(z.string()),
+	topics: z.array(dashboardTopicSummarySchema),
 });
 export type DashboardTopicGroup = z.infer<typeof dashboardTopicGroupSchema>;
 
