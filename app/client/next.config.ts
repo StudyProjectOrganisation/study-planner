@@ -50,6 +50,14 @@ const nextConfig: NextConfig = {
 			},
 		},
 	},
+	// The /api rewrite below proxies to NestJS, which waits up to 120s for
+	// the local AI service (and uploads allow 25MB files) — both exceed the
+	// 30s / 10MB proxy defaults, which would abort long planner requests
+	// and truncate large uploads with a bare 500.
+	experimental: {
+		proxyTimeout: 180_000,
+		proxyClientMaxBodySize: "25mb",
+	},
 	async rewrites() {
 		return [
 			{
