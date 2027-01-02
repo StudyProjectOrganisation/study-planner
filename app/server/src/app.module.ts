@@ -5,6 +5,7 @@ import { LibraryModule } from "@/library/library.module.js";
 import { AppController } from "@/module/app.controller.js";
 import { AppService } from "@/module/app.service.js";
 import { DashboardModule } from "@/module/dashboard/dashboard.module.js";
+import { PlannerModule } from "@/module/planner/planner.module.js";
 import { ProgressModule } from "@/module/progress/progress.module.js";
 import { StudySessionsModule } from "@/module/study-sessions/study-sessions.module.js";
 import { SubjectsModule } from "@/module/subjects/subjects.module.js";
@@ -19,6 +20,7 @@ import { UploadsModule } from "@/module/uploads/uploads.module.js";
 		}),
 		LibraryModule,
 		DashboardModule,
+		PlannerModule,
 		ProgressModule,
 		SubjectsModule,
 		TasksModule,

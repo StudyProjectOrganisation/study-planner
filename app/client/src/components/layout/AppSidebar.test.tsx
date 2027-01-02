@@ -51,6 +51,7 @@ describe("AppSidebar", () => {
 		expect(screen.getByText("Workspace")).toBeTruthy();
 		for (const [label, href] of [
 			["Plan", "/dashboard"],
+			["Planner", "/planner"],
 			["Courses", "/courses"],
 			["Topics", "/topics"],
 			["Progress", "/progress"],
@@ -69,7 +70,7 @@ describe("AppSidebar", () => {
 		const plan = screen.getByRole("link", { name: "Plan" });
 		expect(plan.getAttribute("aria-current")).toBe("page");
 		expect(plan.getAttribute("data-active")).toBe("");
-		for (const label of ["Courses", "Topics", "Progress"]) {
+		for (const label of ["Planner", "Courses", "Topics", "Progress"]) {
 			const link = screen.getByRole("link", { name: label });
 			expect(link.getAttribute("aria-current")).toBeNull();
 			expect(link.getAttribute("data-active")).toBeNull();

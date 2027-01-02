@@ -7,6 +7,7 @@ services:
         NEXT_PUBLIC_API_URL: /api
         CLIENT_PORT: ${CLIENT_PORT:-3000}
         SERVER_PORT: ${SERVER_PORT:-8000}
+        AI_PORT: ${AI_PORT:-8001}
     env_file:
       - ./.env
     environment:
@@ -14,6 +15,10 @@ services:
       DB_URL: file:/app/data/study-planner.db
       UPLOADS_DIR: /app/uploads
       NEXT_PUBLIC_API_URL: /api
+      # Planner AI service (uvicorn) starts automatically in the entrypoint
+      # on this internal port — internal only, never published.
+      AI_PORT: ${AI_PORT:-8001}
+      AI_SERVICE_URL: http://127.0.0.1:${AI_PORT:-8001}
     volumes:
       - sqlite_data:/app/data
       - uploads_data:/app/uploads

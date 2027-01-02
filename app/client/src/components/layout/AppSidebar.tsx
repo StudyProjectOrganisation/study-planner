@@ -6,6 +6,7 @@ import {
 	ListChecks,
 	type LucideIcon,
 	Network,
+	Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -23,12 +24,13 @@ import {
 
 const navItems: { label: string; href: string; icon: LucideIcon }[] = [
 	{ label: "Plan", href: "/dashboard", icon: CalendarDays },
+	{ label: "Planner", href: "/planner", icon: Sparkles },
 	{ label: "Courses", href: "/courses", icon: FileText },
 	{ label: "Topics", href: "/topics", icon: Network },
 	{ label: "Progress", href: "/progress", icon: ListChecks },
 ];
 
-/** Workspace sidebar: Plan / Courses / Topics / Progress pills with the
+/** Workspace sidebar: Plan / Planner / Courses / Topics / Progress pills with the
  *  current route highlighted. Must be rendered inside a SidebarProvider
  *  (e.g. in the protected layout, alongside SidebarInset + SidebarTrigger). */
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
