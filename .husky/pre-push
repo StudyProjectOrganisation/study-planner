@@ -5,4 +5,24 @@ if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
 	exit 1
 fi
 
+# Block pushing a branch that does not contain the latest origin/main, so a
+# PR never starts out behind main. Fetch first so the check is not made
+# against a stale remote-tracking ref; if the fetch fails (e.g. offline),
+# fall back to the cached origin/main ref.
+if ! git fetch --quiet origin main 2>/dev/null; then
+	echo "Warning: could not fetch origin/main; checking against the cached ref."
+fi
+
+if git rev-parse --verify --quiet refs/remotes/origin/main >/dev/null; then
+	if ! git merge-base --is-ancestor origin/main HEAD; then
+		echo "Push blocked: this branch is not in sync with origin/main."
+		echo "Update it first (merge or rebase), then push again:"
+		echo "  git fetch origin && git merge origin/main"
+		echo "  # or: git rebase origin/main"
+		exit 1
+	fi
+else
+	echo "Warning: origin/main not found locally; skipping the sync check."
+fi
+
 bun run test && bun run ci
