@@ -32,6 +32,9 @@ const storyAdapter: AxiosAdapter = async (config) => {
 				data: {
 					reply: "Saved Linear Algebra to your courses.",
 					mode: input.mode,
+					chatSessionId: "11111111-1111-4111-8111-111111111111",
+					userMessageId: null,
+					assistantMessageId: "33333333-3333-4333-8333-333333333333",
 					plan: {
 						title: "Linear Algebra",
 						totalMinutes: 105,
@@ -62,6 +65,9 @@ const storyAdapter: AxiosAdapter = async (config) => {
 			data: {
 				reply: "I found 2 topics and packed them into one focus block.",
 				mode: input.mode,
+				chatSessionId: "11111111-1111-4111-8111-111111111111",
+				userMessageId: "22222222-2222-4222-8222-222222222222",
+				assistantMessageId: "33333333-3333-4333-8333-333333333333",
 				plan: {
 					title: "Linear Algebra",
 					totalMinutes: 105,
@@ -84,6 +90,123 @@ const storyAdapter: AxiosAdapter = async (config) => {
 			},
 			status: 201,
 			statusText: "Created",
+			headers: {},
+			config,
+		};
+	}
+
+	if (url.endsWith("/chat-sessions") && method === "get") {
+		return {
+			data: [
+				{
+					id: "11111111-1111-4111-8111-111111111111",
+					userId: "99999999-9999-4999-8999-999999999999",
+					title: "Eigenvalues plan",
+					mode: "exam-plan",
+					messageCount: 2,
+					createdAt: "2026-01-12T09:00:00.000Z",
+					updatedAt: "2026-01-12T09:10:00.000Z",
+				},
+			],
+			status: 200,
+			statusText: "OK",
+			headers: {},
+			config,
+		};
+	}
+
+	if (url.includes("/chat-sessions/") && method === "get") {
+		return {
+			data: {
+				id: "11111111-1111-4111-8111-111111111111",
+				userId: "99999999-9999-4999-8999-999999999999",
+				title: "Eigenvalues plan",
+				mode: "exam-plan",
+				messageCount: 2,
+				createdAt: "2026-01-12T09:00:00.000Z",
+				updatedAt: "2026-01-12T09:10:00.000Z",
+				messages: [
+					{
+						id: "22222222-2222-4222-8222-222222222222",
+						sessionId: "11111111-1111-4111-8111-111111111111",
+						role: "user",
+						content: "My exam covers eigenvalues, PCA, and gradient descent.",
+						mode: "exam-plan",
+						plan: null,
+						subjectId: null,
+						uploadId: null,
+						attachmentName: null,
+						createdAt: "2026-01-12T09:05:00.000Z",
+					},
+					{
+						id: "33333333-3333-4333-8333-333333333333",
+						sessionId: "11111111-1111-4111-8111-111111111111",
+						role: "assistant",
+						content: "I found 2 topics and packed them into one focus block.",
+						mode: "exam-plan",
+						plan: {
+							title: "Linear Algebra",
+							totalMinutes: 105,
+							blocks: [
+								{
+									id: "focus-1",
+									kind: "focus",
+									minutes: 105,
+									topics: [
+										{ title: "Eigenvalues", minutes: 45 },
+										{ title: "PCA", minutes: 60 },
+									],
+								},
+								{
+									id: "break-1",
+									kind: "break",
+									minutes: 15,
+									topics: [],
+								},
+							],
+						},
+						subjectId: null,
+						uploadId: null,
+						attachmentName: null,
+						createdAt: "2026-01-12T09:06:00.000Z",
+					},
+				],
+			},
+			status: 200,
+			statusText: "OK",
+			headers: {},
+			config,
+		};
+	}
+
+	if (url.includes("/chat-sessions/") && method === "patch") {
+		const title = (
+			JSON.parse(typeof config.data === "string" ? config.data : "{}") as {
+				title?: string;
+			}
+		).title;
+		return {
+			data: {
+				id: "11111111-1111-4111-8111-111111111111",
+				userId: "99999999-9999-4999-8999-999999999999",
+				title: title ?? "Eigenvalues plan",
+				mode: "exam-plan",
+				messageCount: 2,
+				createdAt: "2026-01-12T09:00:00.000Z",
+				updatedAt: "2026-01-12T09:10:00.000Z",
+			},
+			status: 200,
+			statusText: "OK",
+			headers: {},
+			config,
+		};
+	}
+
+	if (url.includes("/chat-sessions/") && method === "delete") {
+		return {
+			data: undefined,
+			status: 204,
+			statusText: "No Content",
 			headers: {},
 			config,
 		};
@@ -173,6 +296,25 @@ export const Default: Story = {
 		await expect(
 			canvas.getByRole("button", { name: "Save plan to my courses" }),
 		).toBeVisible();
+	},
+};
+
+export const History: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+
+		await expect(canvas.getByText("Chat history")).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: /Eigenvalues plan/ }),
+		).toBeVisible();
+
+		await userEvent.click(
+			canvas.getByRole("button", { name: /Eigenvalues plan/ }),
+		);
+
+		await waitFor(() => {
+			expect(canvas.getByText("Here is your plan.")).toBeVisible();
+		});
 	},
 };
 

@@ -18,8 +18,15 @@ export type PlannerMessage = z.infer<typeof plannerMessageSchema>;
 export const sendPlannerMessageSchema = strictObject({
 	message: z.string().trim().min(1).max(4000),
 	mode: assistantModeSchema,
+	/** Chat session to append this turn to. Omit to start a new session; the
+	 *  server creates one, persists both turns, and returns its id. */
+	chatSessionId: idSchema.optional(),
+	/** Assistant message in `chatSessionId` to update in place instead of
+	 *  appending a new pair of turns (used when saving a plan). */
+	existingAssistantMessageId: idSchema.optional(),
 	/** Conversation so far, oldest first. The server forwards it to the AI
-	 *  service; it is never persisted by the server. */
+	 *  service. When omitted for an existing session, the server loads the
+	 *  stored history instead. */
 	history: z.array(plannerMessageSchema).max(20).optional(),
 	/** Existing upload to plan from / answer questions about (pdf-plan, qa). */
 	uploadId: idSchema.optional(),
@@ -55,6 +62,12 @@ export type PlannerPlan = z.infer<typeof plannerPlanSchema>;
 export const plannerResponseSchema = strictObject({
 	reply: z.string(),
 	mode: assistantModeSchema,
+	/** Session both turns were persisted to (newly created when omitted). */
+	chatSessionId: idSchema,
+	/** Persisted user turn; null when an existing assistant turn was updated. */
+	userMessageId: idSchema.nullable(),
+	/** Persisted assistant turn (the existing one, when updated in place). */
+	assistantMessageId: idSchema,
 	plan: plannerPlanSchema.nullable(),
 	/** Set when the plan was saved: the course and how many topics were created. */
 	subjectId: idSchema.nullable(),

@@ -11,6 +11,7 @@ import {
 	type SendPlannerMessage,
 } from "@study-planner/shared/schema/planner";
 import { PrismaService } from "@/library/prisma/prisma.service.js";
+import { deriveChatTitle } from "@/module/chat-sessions/chat-sessions.service.js";
 
 const DEFAULT_SUBJECT_COLOR = "#2b9df4";
 
@@ -62,16 +63,18 @@ export class PlannerService {
 		input: SendPlannerMessage,
 	): Promise<PlannerResponse> {
 		let pdfPath: string | null = null;
+		let attachmentName: string | null = null;
 
 		if (input.uploadId) {
 			const upload = await this.prisma.upload.findFirst({
 				where: { id: input.uploadId, userId },
-				select: { fileName: true },
+				select: { fileName: true, originalName: true },
 			});
 			if (!upload) {
 				throw new NotFoundException("Upload not found");
 			}
 			pdfPath = upload.fileName;
+			attachmentName = upload.originalName;
 		}
 
 		if (input.subjectId) {
@@ -84,7 +87,39 @@ export class PlannerService {
 			}
 		}
 
-		const payload = await this.callAi(input, pdfPath);
+		const existingSession = input.chatSessionId
+			? await this.prisma.chatSession.findFirst({
+					where: { id: input.chatSessionId, userId },
+					select: { id: true },
+				})
+			: null;
+		if (input.chatSessionId && !existingSession) {
+			throw new NotFoundException("Chat session not found");
+		}
+
+		if (input.existingAssistantMessageId) {
+			if (!existingSession) {
+				throw new NotFoundException("Chat session not found");
+			}
+			const existingMessage = await this.prisma.chatMessage.findFirst({
+				where: {
+					id: input.existingAssistantMessageId,
+					sessionId: existingSession.id,
+					role: "ASSISTANT",
+				},
+				select: { id: true },
+			});
+			if (!existingMessage) {
+				throw new NotFoundException("Message not found");
+			}
+		}
+
+		const history =
+			input.history ??
+			(existingSession
+				? await this.loadHistory(existingSession.id)
+				: undefined);
+		const payload = await this.callAi({ ...input, history }, pdfPath);
 		const plan: PlannerPlan | null = payload.blocks.length
 			? {
 					title: payload.title ?? "Study plan",
@@ -102,13 +137,124 @@ export class PlannerService {
 			topicsCreated = saved.topicsCreated;
 		}
 
+		const persisted = await this.persistTurn(userId, input, {
+			existingSessionId: existingSession?.id ?? null,
+			attachmentName,
+			reply: payload.reply,
+			plan,
+			subjectId,
+		});
+
 		return {
 			reply: payload.reply,
 			mode: input.mode,
+			chatSessionId: persisted.chatSessionId,
+			userMessageId: persisted.userMessageId,
+			assistantMessageId: persisted.assistantMessageId,
 			plan,
 			subjectId,
 			topicsCreated,
 			uploadId: input.uploadId ?? null,
+		};
+	}
+
+	private async loadHistory(sessionId: string) {
+		const messages = await this.prisma.chatMessage.findMany({
+			where: { sessionId },
+			orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+			take: 20,
+			select: { role: true, content: true },
+		});
+		return messages.reverse().map((message) => ({
+			role: (message.role === "ASSISTANT" ? "assistant" : "user") as
+				| "user"
+				| "assistant",
+			content: message.content,
+		}));
+	}
+
+	private async persistTurn(
+		userId: string,
+		input: SendPlannerMessage,
+		turn: {
+			existingSessionId: string | null;
+			attachmentName: string | null;
+			reply: string;
+			plan: PlannerPlan | null;
+			subjectId: string | null;
+		},
+	): Promise<{
+		chatSessionId: string;
+		userMessageId: string | null;
+		assistantMessageId: string;
+	}> {
+		const planJson = turn.plan ? JSON.stringify(turn.plan) : null;
+
+		if (input.existingAssistantMessageId && turn.existingSessionId) {
+			await this.prisma.chatMessage.update({
+				where: { id: input.existingAssistantMessageId },
+				data: {
+					content: turn.reply,
+					mode: input.mode,
+					planJson,
+					subjectId: turn.subjectId,
+					uploadId: input.uploadId ?? null,
+				},
+			});
+			await this.prisma.chatSession.update({
+				where: { id: turn.existingSessionId },
+				data: { mode: input.mode },
+			});
+			return {
+				chatSessionId: turn.existingSessionId,
+				userMessageId: null,
+				assistantMessageId: input.existingAssistantMessageId,
+			};
+		}
+
+		const session = turn.existingSessionId
+			? await this.prisma.chatSession.update({
+					where: { id: turn.existingSessionId },
+					data: { mode: input.mode },
+					select: { id: true },
+				})
+			: await this.prisma.chatSession.create({
+					data: {
+						userId,
+						title: deriveChatTitle(input.message),
+						mode: input.mode,
+					},
+					select: { id: true },
+				});
+
+		const userMessage = await this.prisma.chatMessage.create({
+			data: {
+				sessionId: session.id,
+				role: "USER",
+				content: input.message,
+				mode: input.mode,
+				uploadId: input.uploadId ?? null,
+				attachmentName: turn.attachmentName,
+			},
+			select: { id: true },
+		});
+		const assistantMessage = await this.prisma.chatMessage.create({
+			data: {
+				sessionId: session.id,
+				role: "ASSISTANT",
+				content: turn.reply,
+				mode: input.mode,
+				planJson,
+				subjectId: turn.subjectId,
+				uploadId: input.uploadId ?? null,
+			},
+			select: { id: true },
+		});
+
+		return {
+			chatSessionId: session.id,
+			userMessageId: userMessage.id,
+			assistantMessageId: assistantMessage.id,
 		};
 	}
 

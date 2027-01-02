@@ -1,4 +1,11 @@
 import {
+	type ChatSessionDetailResponse,
+	type ChatSessionResponse,
+	chatSessionDetailResponseSchema,
+	chatSessionResponseSchema,
+	type UpdateChatSession,
+} from "@study-planner/shared/schema/chat-session";
+import {
 	type PlannerResponse,
 	type PlannerStatus,
 	plannerResponseSchema,
@@ -9,6 +16,7 @@ import {
 	type UploadResponse,
 	uploadResponseSchema,
 } from "@study-planner/shared/schema/upload";
+import { z } from "zod";
 import { api } from "@/library/axios";
 
 export async function sendPlannerMessage(
@@ -40,6 +48,58 @@ export async function getPlannerStatus(): Promise<PlannerStatus> {
 	}
 
 	return parsed.data;
+}
+
+const chatSessionsResponseSchema = z.array(chatSessionResponseSchema);
+
+export async function getChatSessions(): Promise<ChatSessionResponse[]> {
+	const { data } = await api.get("/chat-sessions", {
+		withCredentials: true,
+	});
+
+	const parsed = chatSessionsResponseSchema.safeParse(data);
+	if (!parsed.success) {
+		throw new Error("Could not load your past chats. Please try again.");
+	}
+
+	return parsed.data;
+}
+
+export async function getChatSession(
+	id: string,
+): Promise<ChatSessionDetailResponse> {
+	const { data } = await api.get(`/chat-sessions/${id}`, {
+		withCredentials: true,
+	});
+
+	const parsed = chatSessionDetailResponseSchema.safeParse(data);
+	if (!parsed.success) {
+		throw new Error("Could not open that chat. Please try again.");
+	}
+
+	return parsed.data;
+}
+
+export async function updateChatSession(
+	id: string,
+	input: UpdateChatSession,
+): Promise<ChatSessionResponse> {
+	const { data } = await api.patch(`/chat-sessions/${id}`, input, {
+		withCredentials: true,
+	});
+
+	const parsed = chatSessionResponseSchema.safeParse(data);
+	if (!parsed.success) {
+		throw new Error("Could not rename that chat. Please try again.");
+	}
+
+	return parsed.data;
+}
+
+export async function deleteChatSession(id: string): Promise<void> {
+	await api.delete(`/chat-sessions/${id}`, {
+		withCredentials: true,
+	});
 }
 
 export async function uploadPlannerPdf(file: File): Promise<UploadResponse> {
