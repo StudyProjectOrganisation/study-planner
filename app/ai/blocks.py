@@ -18,12 +18,20 @@ TOPIC_MIN = {
 def split_long(topics):
     out = []
     for topic in topics:
-        total = TOPIC_MIN.get(topic, DEFAULT_MIN)
-        parts = -(-total // MAX_BLOCK_MIN)
+        # Callers pass either a bare title (clustering scheduler) or a
+        # {"topic": title, "minutes": estimate} dict (planner_service).
+        if isinstance(topic, dict):
+            name = str(topic.get("topic", "")).strip()
+            total = topic.get("minutes") or TOPIC_MIN.get(name, DEFAULT_MIN)
+        else:
+            name = topic
+            total = TOPIC_MIN.get(topic, DEFAULT_MIN)
+        total = int(total)
+        parts = max(1, -(-total // MAX_BLOCK_MIN))
         each = -(-total // parts)
         for p in range(parts):
-            name = topic if parts == 1 else f"{topic} (part {p + 1})"
-            out.append({"topic": name, "minutes": each})
+            part_name = name if parts == 1 else f"{name} (part {p + 1})"
+            out.append({"topic": part_name, "minutes": each})
     return out
 
 
