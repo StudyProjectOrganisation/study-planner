@@ -4,10 +4,18 @@ import type {
 	AssistantMode,
 	PlannerResponse,
 } from "@study-planner/shared/schema/planner";
-import { CalendarPlus } from "lucide-react";
+import {
+	CalendarPlus,
+	CircleAlert,
+	FileUp,
+	type LucideIcon,
+	MessageCircle,
+	Sparkles,
+	WifiOff,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ChatComposer, MODES } from "../_components/ChatComposer";
+import { ChatComposer } from "../_components/ChatComposer";
 import {
 	MessageBubble,
 	type PlannerTurn,
@@ -20,32 +28,39 @@ import {
 	useUploadPlannerPdf,
 } from "../_hooks/planner/hook-client";
 
+// Claude-style chat shell: a narrow centered thread column with the
+// composer docked at the bottom, filling the space under the layout
+// header (h-12) instead of scrolling with the page.
 // SidebarInset already renders the single <main> landmark for protected
 // pages, so this section roots at a plain <div>.
-const pageClass = "mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8";
-const titleClass =
-	"font-heading text-2xl font-semibold tracking-[-0.01em] text-on-surface sm:text-[28px]";
-const panelClass =
-	"rounded-3xl border border-outline bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6";
-const starterButtonClass =
-	"inline-flex h-8 items-center rounded-md border border-outline px-2.5 text-sm font-medium text-on-surface transition-colors duration-150 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
+const shellClass =
+	"mx-auto flex h-[calc(100dvh-3rem)] w-full max-w-4xl flex-col px-4 sm:px-6";
+const threadColumnClass = "mx-auto w-full max-w-3xl";
 
-const STARTERS: { mode: AssistantMode; label: string; prompt: string }[] = [
+const STARTERS: {
+	mode: AssistantMode;
+	label: string;
+	prompt: string;
+	icon: LucideIcon;
+}[] = [
 	{
 		mode: "exam-plan",
 		label: "Plan my exam",
 		prompt:
 			"My exam covers eigenvalues, PCA, and gradient descent. I have about 6 hours — build me a study plan.",
+		icon: CalendarPlus,
 	},
 	{
 		mode: "pdf-plan",
 		label: "Plan from a PDF",
 		prompt: "Build a study plan from the attached PDF.",
+		icon: FileUp,
 	},
 	{
 		mode: "qa",
 		label: "Explain a topic",
 		prompt: "Explain eigenvalues in plain language with a simple example.",
+		icon: MessageCircle,
 	},
 ];
 
@@ -204,13 +219,11 @@ export function PlannerSection() {
 
 	if (isStatusPending) {
 		return (
-			<div aria-busy="true" className={`${pageClass} space-y-5`}>
-				<div>
-					<h1 className={titleClass}>Planner</h1>
-					<p role="status" className="mt-1 text-sm text-on-surface-muted">
-						Loading the planner…
-					</p>
-				</div>
+			<div aria-busy="true" className={shellClass}>
+				<h1 className="sr-only">Planner</h1>
+				<p role="status" className="sr-only">
+					Loading the planner…
+				</p>
 				<PlannerSkeleton />
 			</div>
 		);
@@ -224,103 +237,125 @@ export function PlannerSection() {
 			: "Local model";
 
 	return (
-		<div className={`${pageClass} space-y-5`}>
-			<div>
-				<h1 className={titleClass}>Planner</h1>
-				<p className="mt-1 text-sm tabular-nums text-on-surface-muted">
-					{subtitle}
-					{savedCount > 0
-						? ` · ${savedCount} ${savedCount === 1 ? "plan" : "plans"} saved`
-						: ""}
-				</p>
-			</div>
+		<div className={shellClass}>
+			<header className="flex items-center gap-3 py-4">
+				<div className="flex min-w-0 items-center gap-3">
+					<span
+						aria-hidden="true"
+						className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-inverse-surface text-on-primary"
+					>
+						<Sparkles className="size-4.5" />
+					</span>
+					<div className="min-w-0">
+						<h1 className="truncate font-heading text-lg leading-tight font-semibold tracking-[-0.01em] text-on-surface">
+							Planner
+						</h1>
+						<p className="truncate text-xs text-on-surface-muted tabular-nums">
+							{subtitle}
+							{savedCount > 0
+								? ` · ${savedCount} ${savedCount === 1 ? "plan" : "plans"} saved`
+								: ""}
+						</p>
+					</div>
+				</div>
+			</header>
 
 			{aiDown ? (
 				<div
 					role="status"
-					className="rounded-3xl border border-destructive/30 bg-white p-5 shadow-[0_1px_3px_rgba(11,13,26,0.07)] sm:p-6"
+					className={`${threadColumnClass} mb-3 flex gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3.5`}
 				>
-					<p className="text-sm font-medium text-on-surface">
-						Planner assistant is offline
-					</p>
-					<p className="mt-1 text-sm text-on-surface-muted">
-						The local AI service isn’t responding. In Docker it starts
-						automatically with the app; locally, run it from{" "}
-						<code className="font-medium">app/ai</code> and it will come back.
-					</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						className="mt-4 rounded-md"
-						onClick={() => void statusQuery.refetch()}
-					>
-						Try again
-					</Button>
+					<WifiOff
+						aria-hidden="true"
+						className="mt-0.5 size-5 shrink-0 text-destructive"
+					/>
+					<div className="min-w-0 flex-1">
+						<p className="text-sm font-medium text-on-surface">
+							Planner assistant is offline
+						</p>
+						<p className="mt-1 text-sm text-on-surface-muted">
+							The local AI service isn’t responding. In Docker it starts
+							automatically with the app; locally, run it from{" "}
+							<code className="font-medium">app/ai</code> and it will come back.
+						</p>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							className="mt-3 rounded-lg"
+							onClick={() => void statusQuery.refetch()}
+						>
+							Try again
+						</Button>
+					</div>
 				</div>
 			) : null}
 
-			<div className="grid items-start gap-5 lg:grid-cols-12">
-				<article className={`${panelClass} lg:col-span-7`}>
-					<div className="flex flex-wrap items-start justify-between gap-3">
-						<div>
-							<h2 className="font-heading text-lg font-semibold text-on-surface">
-								Conversation
-							</h2>
-							<p
-								aria-live="polite"
-								className="mt-1 text-sm text-on-surface-muted"
-							>
-								{conversationLabel(turnCount, isSending)}
-							</p>
-						</div>
-						{turnCount > 0 ? (
-							<p className="text-sm text-on-surface-muted">
-								Mode: {MODES.find((item) => item.value === mode)?.label}
-							</p>
-						) : null}
-					</div>
+			<div
+				className={`${threadColumnClass} flex items-baseline justify-between gap-3 pb-1`}
+			>
+				<h2 className="font-heading text-base font-semibold text-on-surface">
+					Conversation
+				</h2>
+				<p
+					aria-live="polite"
+					className="truncate text-xs text-on-surface-muted tabular-nums"
+				>
+					{conversationLabel(turnCount, isSending)}
+				</p>
+			</div>
 
+			<div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+				<div className={`${threadColumnClass} py-5`}>
 					{turnCount === 0 ? (
-						<div className="mt-5 rounded-xl border border-dashed border-outline-variant px-4 py-6">
-							<p className="text-sm text-on-surface-muted">
-								No messages yet. Describe an exam, attach a course PDF, or ask a
-								question using the form — the planner replies here with timed
-								study blocks you can save.
+						<div className="pt-10 pb-8 text-center sm:pt-16">
+							<p className="font-heading text-[28px] leading-tight font-semibold tracking-[-0.01em] text-on-surface sm:text-4xl">
+								What are we studying today?
 							</p>
-							<div className="mt-3 flex flex-wrap gap-2">
+							<p className="mx-auto mt-3 max-w-md text-sm leading-6 text-on-surface-muted sm:text-[15px]">
+								Describe an exam, attach a PDF, or ask a question using the form
+								below — I’ll reply with a timed study plan you can save to your
+								courses.
+							</p>
+							<div className="mt-8 grid gap-3 text-left sm:grid-cols-3">
 								{STARTERS.map((starter) => (
 									<button
 										key={starter.label}
 										type="button"
+										aria-label={starter.label}
 										onClick={() => {
 											setMode(starter.mode);
 											setDraft(starter.prompt);
 										}}
-										className={starterButtonClass}
+										className="group rounded-2xl border border-outline bg-card p-4 shadow-[0_1px_3px_rgba(11,13,26,0.05)] transition-colors duration-150 hover:border-outline-strong hover:bg-surface-container-low/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 									>
-										{starter.label}
+										<starter.icon
+											aria-hidden="true"
+											className="size-5 text-primary"
+										/>
+										<span className="mt-3 block text-sm font-semibold text-on-surface">
+											{starter.label}
+										</span>
+										<span className="mt-1 line-clamp-2 block text-xs leading-5 text-on-surface-muted">
+											{starter.prompt}
+										</span>
 									</button>
 								))}
 							</div>
 						</div>
 					) : (
-						<div
-							ref={scrollRef}
-							aria-live="polite"
-							className="mt-5 max-h-[32rem] space-y-5 overflow-y-auto pr-1 pb-1"
-						>
+						<div className="space-y-8 pb-4">
 							{turns.map((turn) => (
 								<div key={turn.id}>
 									<MessageBubble turn={turn} />
 									{turn.role === "assistant" && turn.plan && !turn.saved ? (
-										<div className="mt-3">
+										<div className="mt-3 pl-11">
 											<Button
 												type="button"
 												size="sm"
 												disabled={isSending}
 												onClick={() => handleSavePlan(turn)}
-												className="h-9 rounded-md bg-inverse-surface px-3 text-sm text-on-primary transition-colors duration-150 hover:bg-inverse-surface-hover"
+												className="h-9 rounded-lg bg-inverse-surface px-3.5 text-sm text-on-primary transition-colors duration-150 hover:bg-inverse-surface-hover"
 											>
 												<CalendarPlus aria-hidden="true" className="size-4" />
 												{pendingPlanTurnId === turn.id && isSending
@@ -334,37 +369,35 @@ export function PlannerSection() {
 							{isSending ? <TypingIndicator /> : null}
 						</div>
 					)}
+				</div>
+			</div>
 
+			<div className="pb-4 sm:pb-5">
+				<div className={threadColumnClass}>
 					{error ? (
-						<p role="alert" className="mt-4 text-sm text-destructive">
-							{error}
+						<p
+							role="alert"
+							className="mb-3 flex items-start gap-2 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+						>
+							<CircleAlert
+								aria-hidden="true"
+								className="mt-0.5 size-4 shrink-0"
+							/>
+							<span>{error}</span>
 						</p>
 					) : null}
-				</article>
-
-				<div className="lg:col-span-5 lg:sticky lg:top-5">
-					<article className={panelClass}>
-						<h2 className="font-heading text-lg font-semibold text-on-surface">
-							Message the planner
-						</h2>
-						<p className="mt-1 text-sm text-on-surface-muted">
-							Describe an exam, attach a PDF, or ask a question.
-						</p>
-						<div className="mt-4">
-							<ChatComposer
-								draft={draft}
-								onDraftChange={setDraft}
-								mode={mode}
-								onModeChange={setMode}
-								attachmentName={attachment?.name ?? null}
-								onAttach={handleAttach}
-								onRemoveAttachment={() => setAttachment(null)}
-								isAttaching={isAttaching}
-								isSending={isSending}
-								onSubmit={() => void send(draft)}
-							/>
-						</div>
-					</article>
+					<ChatComposer
+						draft={draft}
+						onDraftChange={setDraft}
+						mode={mode}
+						onModeChange={setMode}
+						attachmentName={attachment?.name ?? null}
+						onAttach={handleAttach}
+						onRemoveAttachment={() => setAttachment(null)}
+						isAttaching={isAttaching}
+						isSending={isSending}
+						onSubmit={() => void send(draft)}
+					/>
 				</div>
 			</div>
 		</div>

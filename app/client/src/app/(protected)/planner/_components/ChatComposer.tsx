@@ -3,7 +3,6 @@
 import type { AssistantMode } from "@study-planner/shared/schema/planner";
 import { ArrowUp, FileText, Paperclip, X } from "lucide-react";
 import { type FormEvent, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
 
 export const MODES: {
 	value: AssistantMode;
@@ -31,13 +30,13 @@ export const MODES: {
 	},
 ];
 
-// Matches the status filter buttons on the Topics page.
-const filterButtonClass =
-	"inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
-const filterActiveClass =
-	"bg-inverse-surface text-on-primary hover:bg-inverse-surface-hover";
-const filterInactiveClass =
-	"border border-outline text-on-surface-muted hover:text-on-surface";
+// Segmented mode switch that sits inside the composer toolbar, the way
+// chat apps put their model/mode switcher next to the attach button.
+const modeButtonClass =
+	"inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:text-sm";
+const modeActiveClass =
+	"bg-card text-on-surface shadow-[0_1px_2px_rgba(11,13,26,0.12)] ring-1 ring-outline";
+const modeInactiveClass = "text-on-surface-muted hover:text-on-surface";
 
 type ChatComposerProps = {
 	draft: string;
@@ -73,6 +72,16 @@ export function ChatComposer({
 		if (autoFocus) textareaRef.current?.focus();
 	}, [autoFocus]);
 
+	// Grow with the draft (one line → up to ~8 lines), like a chat composer.
+	useEffect(() => {
+		// Re-measure on every draft change; the DOM node holds the new text.
+		void draft;
+		const node = textareaRef.current;
+		if (!node) return;
+		node.style.height = "auto";
+		node.style.height = `${Math.min(node.scrollHeight, 200)}px`;
+	}, [draft]);
+
 	const active = MODES.find((item) => item.value === mode) ?? MODES[0];
 	const canSend =
 		!isSending &&
@@ -87,26 +96,29 @@ export function ChatComposer({
 
 	return (
 		<div>
-			<fieldset className="flex flex-wrap gap-2">
-				<legend className="sr-only">Planner mode</legend>
-				{MODES.map((item) => {
-					const selected = item.value === mode;
-					return (
+			<form
+				onSubmit={handleSubmit}
+				noValidate
+				className="rounded-3xl border border-outline-variant bg-card shadow-[0_8px_30px_rgba(11,13,26,0.08)] transition-colors duration-150 focus-within:border-outline-strong"
+			>
+				{attachmentName ? (
+					<div className="flex items-center gap-2 px-4 pt-3">
+						<span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-container-low px-3 py-1.5 text-xs font-medium text-on-surface">
+							<FileText aria-hidden="true" className="size-3.5 shrink-0" />
+							<span className="truncate">{attachmentName}</span>
+						</span>
 						<button
-							key={item.value}
 							type="button"
-							aria-pressed={selected}
-							onClick={() => onModeChange(item.value)}
-							className={`${filterButtonClass} ${selected ? filterActiveClass : filterInactiveClass}`}
+							onClick={onRemoveAttachment}
+							aria-label={`Remove ${attachmentName}`}
+							className="inline-flex size-7 items-center justify-center rounded-full text-on-surface-muted transition-colors duration-150 hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
 						>
-							{item.label}
+							<X aria-hidden="true" className="size-3.5" />
 						</button>
-					);
-				})}
-			</fieldset>
+					</div>
+				) : null}
 
-			<form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
-				<div>
+				<div className="px-4 pt-3">
 					<label htmlFor="planner-message" className="sr-only">
 						Message the planner
 					</label>
@@ -122,30 +134,13 @@ export function ChatComposer({
 							}
 						}}
 						placeholder={active.placeholder}
-						rows={3}
+						rows={1}
 						aria-describedby="planner-mode-hint planner-disclaimer"
-						className="w-full resize-y rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm text-on-surface transition-colors duration-150 placeholder:text-on-surface-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-60"
+						className="max-h-[200px] w-full resize-none bg-transparent px-1 text-[15px] leading-6 text-on-surface placeholder:text-on-surface-muted focus-visible:outline-none disabled:opacity-60"
 					/>
 				</div>
 
-				{attachmentName ? (
-					<div className="flex items-center gap-2">
-						<span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-container-low px-2.5 py-1.5 text-xs font-medium text-on-surface">
-							<FileText aria-hidden="true" className="size-3.5 shrink-0" />
-							<span className="truncate">{attachmentName}</span>
-						</span>
-						<button
-							type="button"
-							onClick={onRemoveAttachment}
-							aria-label={`Remove ${attachmentName}`}
-							className="inline-flex size-7 items-center justify-center rounded-md text-on-surface-muted transition-colors duration-150 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-						>
-							<X aria-hidden="true" className="size-3.5" />
-						</button>
-					</div>
-				) : null}
-
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="flex flex-wrap items-center gap-1.5 px-2.5 pb-2.5">
 					<input
 						ref={fileRef}
 						type="file"
@@ -158,32 +153,58 @@ export function ChatComposer({
 							event.target.value = "";
 						}}
 					/>
-					<Button
+					<button
 						type="button"
-						variant="outline"
-						size="sm"
 						disabled={isSending || isAttaching}
 						onClick={() => fileRef.current?.click()}
-						className="h-9 rounded-md px-2.5 text-sm"
+						aria-label="Attach a PDF"
+						className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-on-surface-muted transition-colors duration-150 hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
 					>
 						<Paperclip aria-hidden="true" className="size-4" />
-						{isAttaching ? "Uploading PDF…" : "Attach PDF"}
-					</Button>
-					<Button
+						<span className="hidden sm:inline">
+							{isAttaching ? "Uploading PDF…" : "Attach PDF"}
+						</span>
+					</button>
+
+					<fieldset className="order-3 flex w-full flex-wrap items-center gap-1 rounded-full bg-surface-container-low p-1 min-[480px]:order-none min-[480px]:w-auto">
+						<legend className="sr-only">Planner mode</legend>
+						{MODES.map((item) => {
+							const selected = item.value === mode;
+							return (
+								<button
+									key={item.value}
+									type="button"
+									aria-pressed={selected}
+									onClick={() => onModeChange(item.value)}
+									className={`${modeButtonClass} ${selected ? modeActiveClass : modeInactiveClass}`}
+								>
+									{item.label}
+								</button>
+							);
+						})}
+					</fieldset>
+
+					<button
 						type="submit"
 						disabled={!canSend}
-						className="ml-auto h-10 rounded-md bg-inverse-surface px-4 text-sm text-on-primary transition-colors duration-150 hover:bg-inverse-surface-hover"
+						aria-label="Send message"
+						className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-inverse-surface text-on-primary transition-[background-color,opacity] duration-150 hover:bg-inverse-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30"
 					>
 						<ArrowUp aria-hidden="true" className="size-4" />
-						Send message
-					</Button>
+					</button>
 				</div>
 			</form>
 
-			<p id="planner-mode-hint" className="mt-3 text-sm text-on-surface-muted">
+			<p
+				id="planner-mode-hint"
+				className="mt-2.5 text-center text-xs text-on-surface-muted"
+			>
 				{active.hint}
 			</p>
-			<p id="planner-disclaimer" className="mt-1 text-xs text-on-surface-muted">
+			<p
+				id="planner-disclaimer"
+				className="mt-1 text-center text-[11px] text-on-surface-muted"
+			>
 				The planner runs locally with Ollama. Check its plan before you save it.
 				Enter sends, Shift+Enter adds a line.
 			</p>
