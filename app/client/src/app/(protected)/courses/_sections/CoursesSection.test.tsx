@@ -112,6 +112,23 @@ describe("CoursesSection", () => {
 		expect(screen.getByRole("heading", { name: "Add a course" })).toBeTruthy();
 	});
 
+	it("links each course card to its detail view", () => {
+		mocks.data = courses;
+		render(<CoursesSection />);
+
+		expect(
+			screen
+				.getByRole("link", { name: "View details for Linear Algebra" })
+				.getAttribute("href"),
+		).toBe(`/courses/${courses[0].id}`);
+		expect(
+			screen
+				.getByRole("link", { name: "View details for Physics" })
+				.getAttribute("href"),
+		).toBe(`/courses/${courses[1].id}`);
+		expect(screen.getAllByText("View details")).toHaveLength(2);
+	});
+
 	it("filters the list by search and can clear a no-results search", () => {
 		mocks.data = courses;
 		render(<CoursesSection />);

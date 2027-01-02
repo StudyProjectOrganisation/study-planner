@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/library/axios";
-import { createCourse, getCourses, getTasks } from "./hook";
+import { createCourse, getCourse, getCourses, getTasks } from "./hook";
 
 vi.mock("@/library/axios", () => ({
 	api: {
@@ -44,6 +44,27 @@ describe("getCourses", () => {
 
 		await expect(getCourses()).rejects.toThrow(
 			"Could not load your courses. Please try again.",
+		);
+	});
+});
+
+describe("getCourse", () => {
+	it("fetches a single subject by id with credentials and parses it", async () => {
+		get.mockResolvedValue({ data: validCourse });
+
+		const result = await getCourse(validCourse.id);
+
+		expect(get).toHaveBeenCalledWith(`/subjects/${validCourse.id}`, {
+			withCredentials: true,
+		});
+		expect(result.name).toBe("Linear Algebra");
+	});
+
+	it("throws a friendly error when the response does not match the schema", async () => {
+		get.mockResolvedValue({ data: { name: 6 } });
+
+		await expect(getCourse(validCourse.id)).rejects.toThrow(
+			"Could not load this course. Please try again.",
 		);
 	});
 });

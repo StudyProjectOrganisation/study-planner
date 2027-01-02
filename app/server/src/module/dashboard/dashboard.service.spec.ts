@@ -8,6 +8,9 @@ const sessionId3 = "33333333-3333-4333-8333-333333333333";
 const sessionId4 = "44444444-4444-4444-8444-444444444444";
 const subjectId1 = "55555555-5555-4555-8555-555555555555";
 const subjectId2 = "66666666-6666-4666-8666-666666666666";
+const taskId1 = "77777777-7777-4777-8777-777777777777";
+const taskId2 = "88888888-8888-4888-8888-888888888888";
+const taskId3 = "99999999-9999-4999-8999-999999999999";
 
 function sessionRow(
 	id: string,
@@ -16,14 +19,17 @@ function sessionRow(
 	plannedEnd: string,
 	subjectName: string,
 	subjectColor: string,
+	taskId: string,
+	subjectId: string,
 ) {
 	return {
 		id,
+		taskId,
 		plannedStart: new Date(plannedStart),
 		plannedEnd: new Date(plannedEnd),
 		task: {
 			title,
-			subject: { name: subjectName, color: subjectColor },
+			subject: { id: subjectId, name: subjectName, color: subjectColor },
 		},
 	};
 }
@@ -56,6 +62,8 @@ describe("DashboardService", () => {
 				"2026-02-02T09:45:00.000Z",
 				"Linear systems",
 				"#2b9df4",
+				taskId1,
+				subjectId1,
 			),
 			sessionRow(
 				sessionId2,
@@ -64,6 +72,8 @@ describe("DashboardService", () => {
 				"2026-02-02T10:45:00.000Z",
 				"Models & data",
 				"#25e0b8",
+				taskId2,
+				subjectId2,
 			),
 			sessionRow(
 				sessionId3,
@@ -72,6 +82,8 @@ describe("DashboardService", () => {
 				"2026-02-04T10:00:00.000Z",
 				"Databases",
 				"#6d5cff",
+				taskId3,
+				subjectId2,
 			),
 			// Saturday sessions fall outside the displayed Mon-Fri week.
 			sessionRow(
@@ -81,6 +93,8 @@ describe("DashboardService", () => {
 				"2026-02-07T09:45:00.000Z",
 				"Linear systems",
 				"#2b9df4",
+				taskId1,
+				subjectId1,
 			),
 		]);
 		prisma.subject.findMany.mockResolvedValue([
@@ -89,9 +103,9 @@ describe("DashboardService", () => {
 				name: "Linear systems",
 				color: "#2b9df4",
 				tasks: [
-					{ title: "Eigenvalues" },
-					{ title: "Diagonalization" },
-					{ title: "Eigenvalues" },
+					{ id: taskId1, title: "Eigenvalues" },
+					{ id: taskId2, title: "Diagonalization" },
+					{ id: taskId1, title: "Eigenvalues" },
 				],
 			},
 			{ id: subjectId2, name: "Empty subject", color: "#ff7a18", tasks: [] },
@@ -117,6 +131,8 @@ describe("DashboardService", () => {
 				minutes: 45,
 				subjectName: "Linear systems",
 				subjectColor: "#2b9df4",
+				taskId: taskId1,
+				subjectId: subjectId1,
 			},
 			{
 				id: sessionId2,
@@ -124,6 +140,8 @@ describe("DashboardService", () => {
 				minutes: 45,
 				subjectName: "Models & data",
 				subjectColor: "#25e0b8",
+				taskId: taskId2,
+				subjectId: subjectId2,
 			},
 		]);
 		expect(result.days[2].blocks).toEqual([
@@ -133,6 +151,8 @@ describe("DashboardService", () => {
 				minutes: 60,
 				subjectName: "Databases",
 				subjectColor: "#6d5cff",
+				taskId: taskId3,
+				subjectId: subjectId2,
 			},
 		]);
 		expect(result.days[1].blocks).toEqual([]);
@@ -141,7 +161,10 @@ describe("DashboardService", () => {
 				id: subjectId1,
 				label: "Linear systems",
 				color: "#2b9df4",
-				topics: ["Eigenvalues", "Diagonalization"],
+				topics: [
+					{ id: taskId1, title: "Eigenvalues" },
+					{ id: taskId2, title: "Diagonalization" },
+				],
 			},
 		]);
 		expect(result.focusBlocks).toEqual([

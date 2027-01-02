@@ -1,4 +1,5 @@
 import type { DashboardTopicGroup } from "@study-planner/shared/schema/dashboard";
+import Link from "next/link";
 
 export function TopicGroup({ group }: { group: DashboardTopicGroup }) {
 	return (
@@ -10,7 +11,12 @@ export function TopicGroup({ group }: { group: DashboardTopicGroup }) {
 						className="size-2.5 shrink-0 rounded-[4px]"
 						style={{ backgroundColor: group.color }}
 					/>
-					<span className="truncate">{group.label}</span>
+					<Link
+						href={`/courses/${group.id}`}
+						className="truncate rounded-sm transition-colors duration-150 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+					>
+						{group.label}
+					</Link>
 				</p>
 				<span className="shrink-0 text-xs tabular-nums text-on-surface-muted">
 					{`${group.topics.length} topics`}
@@ -18,11 +24,13 @@ export function TopicGroup({ group }: { group: DashboardTopicGroup }) {
 			</div>
 			<ul className="mt-2.5 flex flex-wrap gap-1.5">
 				{group.topics.map((topic) => (
-					<li
-						key={topic}
-						className="rounded-md border border-outline bg-background px-2 py-1 text-xs text-on-surface"
-					>
-						{topic}
+					<li key={topic.id}>
+						<Link
+							href={`/topics/${topic.id}`}
+							className="block rounded-md border border-outline bg-background px-2 py-1 text-xs text-on-surface transition-colors duration-150 hover:border-primary/40 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+						>
+							{topic.title}
+						</Link>
 					</li>
 				))}
 			</ul>

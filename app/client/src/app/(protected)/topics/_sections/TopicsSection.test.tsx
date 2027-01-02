@@ -146,6 +146,20 @@ describe("TopicsSection", () => {
 		expect(screen.getByRole("heading", { name: "Add a topic" })).toBeTruthy();
 	});
 
+	it("links each topic title to its detail view", () => {
+		render(<TopicsSection />);
+
+		expect(
+			screen.getByRole("link", { name: "Eigenvalues" }).getAttribute("href"),
+		).toBe(`/topics/${topics[0].id}`);
+		expect(screen.getByRole("link", { name: "PCA" }).getAttribute("href")).toBe(
+			`/topics/${topics[1].id}`,
+		);
+		expect(
+			screen.getByRole("link", { name: "Newton's laws" }).getAttribute("href"),
+		).toBe(`/topics/${topics[3].id}`);
+	});
+
 	it("filters by search and status, then clears back to all topics", () => {
 		render(<TopicsSection />);
 

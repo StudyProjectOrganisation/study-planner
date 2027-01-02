@@ -1,5 +1,6 @@
 import type { SubjectResponse } from "@study-planner/shared/schema/subject";
-import { BookOpen, Clock } from "lucide-react";
+import { ArrowRight, BookOpen, Clock } from "lucide-react";
+import Link from "next/link";
 import { formatDuration } from "./duration";
 
 const addedFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -58,7 +59,7 @@ export function CourseRow({
 				: "No time planned";
 
 	return (
-		<article className="flex h-full flex-col overflow-hidden rounded-2xl border border-outline bg-white shadow-[0_1px_3px_rgba(11,13,26,0.06)] transition-shadow duration-150 hover:shadow-[0_8px_20px_rgba(11,13,26,0.10)]">
+		<article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-outline bg-white shadow-[0_1px_3px_rgba(11,13,26,0.06)] transition-shadow duration-150 hover:shadow-[0_8px_20px_rgba(11,13,26,0.10)]">
 			<span
 				aria-hidden="true"
 				className="h-1.5 w-full shrink-0"
@@ -100,8 +101,24 @@ export function CourseRow({
 							{plannedLabel}
 						</span>
 					</div>
+					<p className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors duration-150 group-hover:text-primary-hover">
+						View details
+						<ArrowRight
+							aria-hidden="true"
+							className="size-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+						/>
+					</p>
 				</div>
 			</div>
+			{/* The whole card is the link target; the accessible name comes
+			    from the course name so "View details" alone stays meaningful. */}
+			<Link
+				href={`/courses/${course.id}`}
+				aria-label={`View details for ${course.name}`}
+				className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+			>
+				<span className="sr-only">View details for {course.name}</span>
+			</Link>
 		</article>
 	);
 }

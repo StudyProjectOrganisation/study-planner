@@ -3,6 +3,7 @@ import type {
 	TaskStatus,
 } from "@study-planner/shared/schema/task";
 import { Flag } from "lucide-react";
+import Link from "next/link";
 import { formatDuration } from "./duration";
 import { PRIORITY_LABELS, STATUS_OPTIONS } from "./labels";
 
@@ -62,7 +63,12 @@ export function TopicRow({
 							: "truncate font-heading text-base font-semibold text-on-surface"
 					}
 				>
-					{topic.title}
+					<Link
+						href={`/topics/${topic.id}`}
+						className="rounded-sm transition-colors duration-150 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+					>
+						{topic.title}
+					</Link>
 				</h4>
 				<p className="mt-0.5 flex items-center gap-1.5 text-sm tabular-nums text-on-surface-muted">
 					<Flag

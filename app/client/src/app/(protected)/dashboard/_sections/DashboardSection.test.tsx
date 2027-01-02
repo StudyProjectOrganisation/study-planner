@@ -32,6 +32,8 @@ const weekData: DashboardWeekResponse = {
 					minutes: 45,
 					subjectName: "Linear systems",
 					subjectColor: "#2b9df4",
+					taskId: "44444444-4444-4444-8444-444444444444",
+					subjectId: "33333333-3333-4333-8333-333333333333",
 				},
 				{
 					id: "22222222-2222-4222-8222-222222222222",
@@ -39,6 +41,8 @@ const weekData: DashboardWeekResponse = {
 					minutes: 45,
 					subjectName: "Models & data",
 					subjectColor: "#25e0b8",
+					taskId: "55555555-5555-4555-8555-555555555555",
+					subjectId: "66666666-6666-4666-8666-666666666666",
 				},
 			],
 		},
@@ -52,7 +56,14 @@ const weekData: DashboardWeekResponse = {
 			id: "33333333-3333-4333-8333-333333333333",
 			label: "Linear systems",
 			color: "#2b9df4",
-			topics: ["Eigenvalues", "Diagonalization", "PCA"],
+			topics: [
+				{ id: "44444444-4444-4444-8444-444444444444", title: "Eigenvalues" },
+				{
+					id: "77777777-7777-4777-8777-777777777777",
+					title: "Diagonalization",
+				},
+				{ id: "88888888-8888-4888-8888-888888888888", title: "PCA" },
+			],
 		},
 	],
 	focusBlocks: [
@@ -98,6 +109,35 @@ describe("DashboardSection", () => {
 		).toBeTruthy();
 		expect(screen.getAllByText("45 min focus")).toHaveLength(2);
 		expect(screen.getByText("15m break")).toBeTruthy();
+	});
+
+	it("links study blocks and topic groups to their topic and course details", () => {
+		mocks.data = weekData;
+		render(<DashboardSection />);
+
+		// The Monday block title links to its topic; the subject label links to
+		// its course. "Eigenvalues" also appears as a topic pill, so match the
+		// link in the week board by href.
+		const eigenvalueLinks = screen.getAllByRole("link", {
+			name: "Eigenvalues",
+		});
+		expect(eigenvalueLinks).toHaveLength(2);
+		expect(eigenvalueLinks.map((link) => link.getAttribute("href"))).toContain(
+			"/topics/44444444-4444-4444-8444-444444444444",
+		);
+		expect(
+			screen
+				.getAllByRole("link", { name: "Linear systems" })
+				.map((link) => link.getAttribute("href")),
+		).toContain("/courses/33333333-3333-4333-8333-333333333333");
+		expect(
+			screen
+				.getByRole("link", { name: "Gradient descent" })
+				.getAttribute("href"),
+		).toBe("/topics/55555555-5555-4555-8555-555555555555");
+		expect(screen.getByRole("link", { name: "PCA" }).getAttribute("href")).toBe(
+			"/topics/88888888-8888-4888-8888-888888888888",
+		);
 	});
 
 	it("shows a loading status while the week is pending", () => {

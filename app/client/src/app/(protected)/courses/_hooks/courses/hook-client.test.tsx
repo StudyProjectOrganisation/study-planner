@@ -2,16 +2,23 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryProvider } from "@/lib/query-provider";
-import { createCourse, getCourses, getTasks } from "./hook";
-import { useCourses, useCreateCourse, useTasks } from "./hook-client";
+import { createCourse, getCourse, getCourses, getTasks } from "./hook";
+import {
+	useCourse,
+	useCourses,
+	useCreateCourse,
+	useTasks,
+} from "./hook-client";
 
 vi.mock("./hook", () => ({
 	getCourses: vi.fn(),
+	getCourse: vi.fn(),
 	getTasks: vi.fn(),
 	createCourse: vi.fn(),
 }));
 
 const mockedGetCourses = vi.mocked(getCourses);
+const mockedGetCourse = vi.mocked(getCourse);
 const mockedGetTasks = vi.mocked(getTasks);
 const mockedCreateCourse = vi.mocked(createCourse);
 
@@ -31,6 +38,7 @@ const validCourse = {
 describe("useCourses", () => {
 	beforeEach(() => {
 		mockedGetCourses.mockReset();
+		mockedGetCourse.mockReset();
 		mockedGetTasks.mockReset();
 		mockedCreateCourse.mockReset();
 	});
@@ -43,6 +51,19 @@ describe("useCourses", () => {
 		await waitFor(() => expect(result.current.isSuccess).toBe(true));
 		expect(result.current.data?.[0].name).toBe("Linear Algebra");
 		expect(mockedGetCourses).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("useCourse", () => {
+	it("exposes the course from getCourse", async () => {
+		mockedGetCourse.mockResolvedValue(validCourse);
+
+		const { result } = renderHook(() => useCourse(validCourse.id), { wrapper });
+
+		await waitFor(() => expect(result.current.isSuccess).toBe(true));
+		expect(result.current.data?.name).toBe("Linear Algebra");
+		expect(mockedGetCourse).toHaveBeenCalledTimes(1);
+		expect(mockedGetCourse).toHaveBeenCalledWith(validCourse.id);
 	});
 });
 
